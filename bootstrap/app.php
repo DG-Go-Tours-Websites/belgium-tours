@@ -16,7 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SecurityHeaders::class, CaptureTracking::class]);
         // Tracking cookies hold only ad parameters (no personal data) and stay readable as plain JSON.
         $middleware->encryptCookies(except: ['gt_first', 'gt_last']);
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->alias([
+            'login.door' => \App\Http\Middleware\LoginDoor::class,
+            'login.guard' => \App\Http\Middleware\BlockAttackers::class,
+            'admin.2fa' => \App\Http\Middleware\RequireTwoFactor::class,
+        ]);
+        // With a custom login URL, a signed-out visitor to /admin gets a 404 rather than being shown where it is.
+        $middleware->redirectGuestsTo(function () {
+            abort_if(\App\Support\SecuritySettings::loginPath() !== null, 404);
+
+            return route('admin.login');
+        });
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
         // Visitor tracking cookies are plain JSON, readable by tag scripts if needed.
     })

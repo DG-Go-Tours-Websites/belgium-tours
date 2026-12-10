@@ -25,7 +25,7 @@ class AdminUserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:admin_users,email'],
-            'password' => ['required', 'confirmed', Password::min(10)],
+            'password' => ['required', 'confirmed', Password::defaults(), $this->notPersonal($request)],
         ]);
         AdminUser::create($data);
 
@@ -42,7 +42,7 @@ class AdminUserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('admin_users', 'email')->ignore($user->id)],
-            'password' => ['nullable', 'confirmed', Password::min(10)],
+            'password' => ['nullable', 'confirmed', Password::defaults(), $this->notPersonal($request)],
         ]);
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
@@ -63,5 +63,32 @@ class AdminUserController extends Controller
         $user->delete();
 
         return back()->with('status', 'Admin removed.');
+    }
+
+    /** For a colleague who lost their phone: removes their authenticator and passkeys so they can sign in again. */
+    public function resetTwoFactor(Request $request, AdminUser $user)
+    {
+        $request->validate(['current_password' => ['required', 'current_password']], [
+            'current_password.*' => 'Enter your own password to confirm.',
+        ]);
+        $user->clearTwoFactor();
+        $user->passkeys()->delete();
+
+        return back()->with('status', 'Two-factor sign-in and passkeys removed for '.$user->name.'.');
+    }
+
+    /** A password must not contain the person's own name or email name. */
+    private function notPersonal(Request $request): \Closure
+    {
+        return function ($attribute, $value, $fail) use ($request) {
+            $parts = preg_split('/[\s._+-]+/', strtolower($request->input('name').' '.strstr((string) $request->input('email'), '@', true)));
+            foreach ($parts as $part) {
+                if (strlen($part) >= 4 && str_contains(strtolower((string) $value), $part)) {
+                    $fail('The password must not contain your name or email address.');
+
+                    return;
+                }
+            }
+        };
     }
 }

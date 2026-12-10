@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CodeSnippetController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -23,15 +25,41 @@ use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TourTypeController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::middleware('guest')->group(function () {
-        Route::get('login', [AuthController::class, 'showLogin'])->name('login');
-        Route::post('login', [AuthController::class, 'login'])->middleware('throttle:admin-login')->name('login.attempt');
+// The sign-in screens. $base is "login" (inside /admin) or "{door}", the custom login URL from Admin > Security.
+$signIn = function (string $base, string $name) {
+    Route::get($base, [AuthController::class, 'showLogin'])->name($name);
+    Route::post($base, [AuthController::class, 'login'])->middleware('throttle:admin-login')->name($name.'.attempt');
+    Route::post($base.'/passkey/options', [AuthController::class, 'passkeyOptions'])->middleware('throttle:admin-passkey')->name($name.'.passkey.options');
+    Route::post($base.'/passkey', [AuthController::class, 'passkeyLogin'])->middleware('throttle:admin-passkey')->name($name.'.passkey');
+};
+
+Route::prefix('admin')->name('admin.')->group(function () use ($signIn) {
+    Route::middleware(['login.door', 'login.guard', 'guest'])->group(fn () => $signIn('login', 'login'));
+
+    Route::middleware(['login.guard', 'guest'])->group(function () {
+        Route::get('two-factor', [AuthController::class, 'showTwoFactor'])->name('two-factor');
+        Route::post('two-factor', [AuthController::class, 'twoFactor'])->middleware('throttle:admin-passkey')->name('two-factor.attempt');
     });
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'admin.2fa'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
+
+        Route::get('account', [AccountController::class, 'show'])->name('account.show');
+        Route::post('account/two-factor', [AccountController::class, 'startTwoFactor'])->name('account.two-factor.start');
+        Route::put('account/two-factor', [AccountController::class, 'confirmTwoFactor'])->name('account.two-factor.confirm');
+        Route::delete('account/two-factor', [AccountController::class, 'disableTwoFactor'])->name('account.two-factor.disable');
+        Route::post('account/recovery-codes', [AccountController::class, 'recoveryCodes'])->name('account.recovery-codes');
+        Route::post('account/passkeys/options', [AccountController::class, 'passkeyOptions'])->name('account.passkeys.options');
+        Route::post('account/passkeys', [AccountController::class, 'storePasskey'])->name('account.passkeys.store');
+        Route::delete('account/passkeys/{passkey}', [AccountController::class, 'destroyPasskey'])->whereNumber('passkey')->name('account.passkeys.destroy');
+
+        Route::get('security', [SecurityController::class, 'edit'])->name('security.edit');
+        Route::put('security', [SecurityController::class, 'update'])->name('security.update');
+        Route::post('security/test-alert', [SecurityController::class, 'testAlert'])->name('security.test-alert');
+        Route::post('security/test-network', [SecurityController::class, 'testNetwork'])->name('security.test-network');
+        Route::delete('security/blocks/{block}', [SecurityController::class, 'unblock'])->name('security.unblock');
+        Route::post('users/{user}/reset-two-factor', [AdminUserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
 
         Route::get('enquiries/export', [EnquiryController::class, 'export'])->name('enquiries.export');
         Route::post('enquiries/{enquiry}/ghl-retry', [EnquiryController::class, 'retryGhl'])->name('enquiries.ghl-retry');
@@ -88,4 +116,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('users', AdminUserController::class)->except('show')->parameters(['users' => 'user']);
     });
+});
+
+// Custom login URL. LAST on purpose: it matches any other single-word address and answers 404 unless it is the saved one.
+Route::name('admin.')->middleware(['login.door', 'login.guard', 'guest'])->group(function () use ($signIn) {
+    Route::pattern('door', '[a-z0-9][a-z0-9-]{3,39}');
+    $signIn('{door}', 'door');
 });
