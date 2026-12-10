@@ -22,6 +22,18 @@ async function post(url, body) {
 // Closing the browser's passkey window is not an error worth showing in technical words.
 const message = (error) => (error.name === 'NotAllowedError' ? 'The passkey request was cancelled.' : error.message);
 
+// The eye in the password box on the sign-in screen.
+document.querySelectorAll('[data-show-password]').forEach((button) => {
+    const input = document.getElementById(button.dataset.showPassword);
+    button.hidden = false;
+    button.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+});
+
 const login = document.querySelector('[data-passkey-login]');
 if (login && window.PublicKeyCredential) {
     login.hidden = false;
@@ -37,6 +49,7 @@ if (login && window.PublicKeyCredential) {
                 clientDataJSON: toText(credential.response.clientDataJSON),
                 authenticatorData: toText(credential.response.authenticatorData),
                 signature: toText(credential.response.signature),
+                remember: document.querySelector('input[name="remember"]')?.checked ?? false,
             });
             window.location.assign(result.redirect);
         } catch (error) {

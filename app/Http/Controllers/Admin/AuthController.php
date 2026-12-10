@@ -96,7 +96,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'That passkey was not accepted.'], 422);
         }
 
-        return response()->json(['redirect' => redirect()->intended($this->signIn($request, $user, false))->getTargetUrl()]);
+        return response()->json(['redirect' => redirect()->intended($this->signIn($request, $user, $request->boolean('remember')))->getTargetUrl()]);
     }
 
     public function logout(Request $request)

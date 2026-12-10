@@ -241,68 +241,100 @@
 .admin-ui details { border-radius: 0.9rem; }
 
 /* ---------- Login ---------- */
-/* ---------- Sign-in screens (layouts/admin-guest): a photo seen through a Flemish stepped gable, the form beside it ---------- */
+/* ---------- Sign-in screens (layouts/admin-guest): photo and welcome words on the left, the form on white beside it ---------- */
 .gate { display: grid; min-height: 100vh; min-height: 100dvh; grid-template-rows: auto 1fr; }
+.admin-login.gate { background: #fff; }
 .gate-scene {
     position: relative;
+    isolation: isolate;
     display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    height: 13rem;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 15rem;
     overflow: hidden;
-    /* the home footer green, the same as the admin sidebar */
-    background: linear-gradient(170deg, var(--color-forest) 0%, #27392f 60%, #1d2a22 100%);
+    padding: 1.25rem 1.5rem 1.5rem;
+    color: #fff;
 }
-.gate-brand { display: none; }
-.gate-house {
-    --gable: polygon(0 100%, 0 32%, 10% 32%, 10% 24%, 20% 24%, 20% 16%, 30% 16%, 30% 8%, 40% 8%, 40% 0, 60% 0, 60% 8%, 70% 8%, 70% 16%, 80% 16%, 80% 24%, 90% 24%, 90% 32%, 100% 32%, 100% 100%);
-    position: relative;
-    width: min(18rem, 80%);
-    height: calc(100% - 1.75rem);
+.gate-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 54% 50%; }
+/* the home footer green washes up from the bottom so the white words stay readable */
+.gate-scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgb(22 36 28 / 0.94) 0%, rgb(30 48 38 / 0.72) 34%, rgb(30 48 38 / 0.22) 66%, rgb(22 36 28 / 0.6) 100%);
 }
-.gate-rim, .gate-window { position: absolute; inset: 0; clip-path: var(--gable); }
-.gate-rim { background: var(--color-amber); transform: translateY(-0.5rem); }
-.gate-window img { width: 100%; height: 100%; object-fit: cover; object-position: 31% 60%; }
-.gate-desk { display: flex; flex-direction: column; align-items: center; padding: 2rem 1.5rem 1.5rem; }
-.gate-form { width: 100%; max-width: 23rem; margin-block: auto; padding-block: 0.5rem 2rem; }
-.gate-logo { width: 11rem; height: auto; margin-bottom: 1.75rem; }
+.gate-brand { width: 9.5rem; height: auto; }
+.gate-brand-tint { filter: brightness(0) invert(1); }
+.gate-tag {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+.gate-tag::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--color-amber); }
+.gate-headline { max-width: 15em; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; font-optical-sizing: none; line-height: 1.15; text-wrap: balance; }
+.gate-sub { display: none; margin-top: 1rem; font-size: 1.125rem; color: rgb(255 255 255 / 0.9); }
+.gate-desk { display: flex; justify-content: center; padding: 2rem 1.5rem; }
+.gate-form { width: 100%; max-width: 31rem; margin-block: auto; }
 .admin-login .gate-form h1 { font-size: clamp(2.25rem, 4vw, 3rem); font-weight: 600; line-height: 1.05; font-optical-sizing: none; }
-.gate-lead { margin: 0.75rem 0 1.75rem; color: var(--a-muted); line-height: 1.55; }
-.admin-login .gate-form input:not([type='checkbox']):not([type='hidden']) { min-height: 3.25rem; }
+.gate-lead { margin: 0.75rem 0 2rem; font-size: 1.0625rem; color: var(--a-muted); line-height: 1.55; }
+.admin-login .gate-label { display: block; margin-bottom: 0.4rem; font-weight: 700; }
+.gate-field { position: relative; }
+.gate-icon, .gate-eye { position: absolute; top: 50%; transform: translateY(-50%); color: var(--a-muted); }
+.gate-icon { left: 1.1rem; width: 1.3rem; height: 1.3rem; pointer-events: none; }
+.admin-login .gate-form input:not([type='checkbox']):not([type='hidden']) { display: block; width: 100%; min-height: 3.75rem; padding: 0.5rem 1rem; font-size: 1.0625rem; }
+.admin-login .gate-field input:not([type='checkbox']):not([type='hidden']) { padding-left: 3.4rem; }
+.admin-login .gate-field input[autocomplete='current-password'] { padding-right: 3.5rem; }
+.gate-eye { right: 0.5rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 0.5rem; cursor: pointer; }
+.gate-eye[hidden] { display: none; }
+.gate-eye:hover { color: var(--a-text); }
+.gate-eye svg { width: 1.35rem; height: 1.35rem; }
+.gate-eye .gate-eye-hide, .gate-eye[aria-pressed='true'] .gate-eye-show { display: none; }
+.gate-eye[aria-pressed='true'] .gate-eye-hide { display: block; }
+.admin-login .gate-check { display: flex; width: fit-content; min-height: 2.75rem; align-items: center; gap: 0.75rem; cursor: pointer; }
+.gate-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-cta); }
 .gate-error { border-radius: 0.65rem; background: #fdeeee; padding: 0.75rem 0.9rem; font-size: 0.875rem; font-weight: 600; color: #7f1d1d; }
 .gate-button {
-    display: block;
+    display: flex;
     width: 100%;
-    min-height: 3.25rem;
+    min-height: 3.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
     border: 1px solid var(--color-cta);
-    border-radius: 0.7rem;
+    border-radius: 0.65rem;
     background: var(--color-cta);
     color: #fff;
+    font-size: 1.0625rem;
     font-weight: 700;
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s;
 }
 .gate-button:hover { background: var(--color-forest); border-color: var(--color-forest); }
-.gate-button-quiet { background: transparent; border-color: var(--a-border-strong); color: var(--a-text); }
+.gate-button-quiet { background: #fff; border-color: var(--a-border-strong); color: var(--a-text); }
 .gate-button-quiet:hover { background: var(--color-forest); border-color: var(--color-forest); color: #fff; }
-.gate-or { display: flex; align-items: center; gap: 0.9rem; margin-block: 1rem; font-size: 0.8rem; color: var(--a-muted); }
-.gate-or::before, .gate-or::after { content: ''; height: 1px; flex: 1; background: var(--a-border-strong); }
-.gate-site { display: inline-flex; min-height: 2.75rem; align-items: center; font-size: 0.875rem; font-weight: 600; color: var(--a-muted); }
-.gate-site:hover { color: var(--a-text); text-decoration: underline; text-underline-offset: 3px; }
+.gate-or { display: flex; align-items: center; gap: 1rem; margin-block: 1.5rem 1.25rem; font-size: 0.85rem; color: var(--a-muted); }
+.gate-or::before, .gate-or::after { content: ''; height: 1px; flex: 1; background: var(--a-border); }
+.gate-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 2.5rem; border-top: 1px solid var(--a-border); padding-top: 1rem; color: var(--a-muted); }
+.gate-foot a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; font-weight: 700; color: var(--color-forest); }
+.gate-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (min-width: 1024px) {
     .gate { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: 1fr; }
-    .gate-scene { height: auto; min-height: 36rem; }
-    .gate-brand { display: block; position: absolute; top: 2.25rem; left: 2.5rem; width: 12rem; height: auto; }
-    .gate-brand-tint { filter: brightness(0) invert(1); }
-    .gate-house { width: min(36rem, 78%); height: calc(100% - 9rem); }
-    .gate-rim { transform: translateY(-0.75rem); }
-    .gate-logo { display: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-    /* the one moment of motion: the house rises into place when the page opens */
-    .gate-house { animation: gate-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-    @keyframes gate-rise { from { transform: translateY(18%); opacity: 0; } to { transform: none; opacity: 1; } }
+    .gate-scene { padding: 3.5rem 3.75rem; }
+    .gate-brand { width: 15rem; }
+    .gate-tag { display: inline-flex; }
+    .gate-headline { font-size: clamp(2.5rem, 3.4vw, 3.75rem); max-width: 11.5em; }
+    .gate-sub { display: block; }
 }
 
 /* secondary (sage) buttons follow the admin palette */

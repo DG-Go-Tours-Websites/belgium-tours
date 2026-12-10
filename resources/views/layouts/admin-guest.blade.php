@@ -16,25 +16,27 @@
     @vite(['resources/css/admin.css', 'resources/js/passkeys.js'])
 </head>
 <body class="admin-login gate">
-    {{-- A view of the Bruges Markt through the outline of a Flemish stepped gable --}}
+    {{-- Photo of Dinant on the Meuse with the welcome words; the form sits beside it --}}
     <div class="gate-scene">
-        <img class="gate-brand {{ $uploadedLogo ? 'gate-brand-tint' : '' }}" src="{{ $uploadedLogo ? asset($uploadedLogo) : asset('images/logo-white.webp').'?v='.@filemtime(public_path('images/logo-white.webp')) }}" width="484" height="152" alt="">
-        <div class="gate-house" aria-hidden="true">
-            <div class="gate-rim"></div>
-            <div class="gate-window">
-                <img src="{{ asset('images/photos/hero-bruges-markt-1600.webp') }}"
-                     srcset="{{ asset('images/photos/hero-bruges-markt-800.webp') }} 800w, {{ asset('images/photos/hero-bruges-markt-1600.webp') }} 1600w"
-                     sizes="(max-width: 1023px) 40rem, 100rem" width="1600" height="900" alt="">
-            </div>
+        <img class="gate-photo" src="{{ asset('images/photos/hero-dinant-quay-1600.webp') }}"
+             srcset="{{ asset('images/photos/hero-dinant-quay-800.webp') }} 800w, {{ asset('images/photos/hero-dinant-quay-1600.webp') }} 1600w"
+             sizes="(max-width: 1023px) 100vw, 100vw" width="1600" height="900" alt="">
+        <img class="gate-brand {{ $uploadedLogo ? 'gate-brand-tint' : '' }}" src="{{ $uploadedLogo ? asset($uploadedLogo) : asset('images/logo-white.webp').'?v='.@filemtime(public_path('images/logo-white.webp')) }}" width="484" height="152" alt="{{ config('gotour.admin_name') }}">
+        <div class="gate-words">
+            <p class="gate-tag">Staff area</p>
+            <p class="gate-headline">Your Belgium tours, all in one place.</p>
+            <p class="gate-sub">Packages, inquiries, pages and images, managed here.</p>
         </div>
     </div>
 
     <div class="gate-desk">
         <main class="gate-form">
-            <img class="gate-logo" src="{{ $uploadedLogo ? asset($uploadedLogo) : asset('images/logo.webp').'?v='.@filemtime(public_path('images/logo.webp')) }}" width="484" height="152" alt="{{ config('gotour.admin_name') }}">
             @yield('content')
+            <div class="gate-foot">
+                <a href="{{ route('home') }}"><span aria-hidden="true">←</span> Back to the website</a>
+                <span>Staff only</span>
+            </div>
         </main>
-        <a class="gate-site" href="{{ route('home') }}">Go to the website</a>
     </div>
 </body>
 </html>
