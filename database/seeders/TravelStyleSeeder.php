@@ -85,6 +85,15 @@ class TravelStyleSeeder extends Seeder
         }
     }
 
+    /** Starter checklist: only what the site already says about every trip. Edited in the admin. */
+    public static function fillChecklists(): void
+    {
+        $items = json_encode(['Tailored to your dates, pace and budget', 'Free to request, with no obligation', 'No payment needed to get a quote']);
+        foreach (['experiences', 'travel_styles'] as $table) {
+            DB::table($table)->whereNull('checklist')->update(['checklist' => $items]);
+        }
+    }
+
     public function run(): void
     {
         foreach ($this->styles() as $i => [$name, $line, $intro, $photo, $alt, $focus, $words]) {
@@ -111,6 +120,9 @@ class TravelStyleSeeder extends Seeder
         // Also run by an older migration, before the intro photo columns exist.
         if (Schema::hasColumn('travel_styles', 'intro_image')) {
             self::fillIntroImages();
+        }
+        if (Schema::hasColumn('travel_styles', 'checklist')) {
+            self::fillChecklists();
         }
     }
 }

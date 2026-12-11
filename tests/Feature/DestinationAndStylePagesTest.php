@@ -32,7 +32,15 @@ class DestinationAndStylePagesTest extends TestCase
             $this->get($path.$item->slug)->assertOk()->assertSee('Zebra Headline')->assertSee('First paragraph here.')
                 ->assertSee('Second &lt;b&gt;paragraph&lt;/b&gt;.', false)->assertSee('My photo words');
 
-            $this->put("/admin/$screen/{$item->id}", ['name' => $item->name, 'active' => 1, 'hero_title' => '', 'intro' => ''])->assertSessionHasNoErrors();
+            // the checklist: add, edit, reorder and remove, as the form sends it
+            $this->get($path.$item->slug)->assertSee('No payment needed to get a quote')->assertSee('Get a Quote');
+            $this->put("/admin/$screen/{$item->id}", ['name' => $item->name, 'active' => 1, 'checklist_present' => 1, 'checklist' => ['Second point', '  ', 'First point']])->assertSessionHasNoErrors();
+            $this->assertSame(['Second point', 'First point'], $item->fresh()->checklist);
+            $this->get($path.$item->slug)->assertSeeInOrder(['Second point', 'First point'])->assertDontSee('No payment needed to get a quote');
+            $this->put("/admin/$screen/{$item->id}", ['name' => $item->name, 'active' => 1])->assertSessionHasNoErrors();
+            $this->assertSame(['Second point', 'First point'], $item->fresh()->checklist, 'a save without the list keeps it');
+
+            $this->put("/admin/$screen/{$item->id}", ['name' => $item->name, 'active' => 1, 'hero_title' => '', 'intro' => '', 'checklist_present' => 1])->assertSessionHasNoErrors();
             $this->get($path.$item->slug)->assertDontSee('id="place-intro-title"', false)->assertDontSee('Zebra Headline');
         }
     }

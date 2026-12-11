@@ -11,11 +11,11 @@ class Experience extends Model
 {
     use Trashable;
 
-    protected $fillable = ['name', 'hero_title', 'slug', 'description', 'intro', 'intro_image', 'intro_image_alt', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active'];
+    protected $fillable = ['name', 'hero_title', 'slug', 'description', 'intro', 'checklist', 'intro_image', 'intro_image_alt', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active'];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'checklist' => 'array'];
     }
 
     public function packages(): BelongsToMany

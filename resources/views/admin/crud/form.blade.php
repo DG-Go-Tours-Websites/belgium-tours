@@ -15,6 +15,7 @@
             @case('rich')<x-admin.rich :name="$n" :label="$f['label']" :value="$record->{$n}" />@break
             @case('number')<x-admin.input :name="$n" type="number" :label="$f['label']" :value="$record->{$n}" />@break
             @case('checkbox')<x-admin.check :name="$n" :label="$f['label']" :checked="(bool) $record->{$n}" />@break
+            @case('list')<x-admin.checklist :name="$n" :label="$f['label']" :value="$record->{$n}" :help="$f['help'] ?? null" />@break
             @case('relation')
                 {{-- A list of tick boxes for a many-to-many link (e.g. the tours of a destination). The hidden marker tells the controller this list was on the form, so a save from somewhere else never wipes the links. --}}
                 @php $chosen = array_map('intval', (array) old($n, $record->exists ? $record->{$f['relation']}()->pluck($f['relation'].'.id')->all() : [])); @endphp
