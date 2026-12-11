@@ -1,6 +1,6 @@
 <?php
 
-/** Photo credits shown on the About page. Mirror of docs/reference/IMAGE_CREDITS.md. */
+/** Record of the licensed photos (no longer shown on the site, see CLAUDE.md). Mirror of docs/reference/IMAGE_CREDITS.md. */
 
 return [
     'photos' => [

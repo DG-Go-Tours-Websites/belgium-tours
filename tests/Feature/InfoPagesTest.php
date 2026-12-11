@@ -74,7 +74,7 @@ class InfoPagesTest extends TestCase
         foreach (['Every Journey, Personally Crafted.', 'Travel Your Way', 'Quietly Exceptional Service.', 'What Travelers Say', 'Stories from the Lowlands.'] as $heading) {
             $this->assertStringContainsString($heading, $text);
         }
-        $this->assertLessThan(strpos($html, 'id="photo-credits"'), $last, 'the photo credits stay at the bottom');
+        $this->assertStringNotContainsString('photo-credits', $html, 'the photo credits link and section were removed');
     }
 
     public function test_sample_team_and_testimonials_are_hidden_from_google_until_real_ones_exist(): void

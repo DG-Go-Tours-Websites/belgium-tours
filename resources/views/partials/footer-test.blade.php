@@ -51,7 +51,6 @@
             <nav aria-label="Legal" class="flex flex-wrap gap-x-6 gap-y-1">
                 <a class="underline underline-offset-4 hover:text-amber" href="{{ route('terms') }}">Terms and Conditions</a>
                 <a class="underline underline-offset-4 hover:text-amber" href="{{ route('privacy') }}">Privacy Policy</a>
-                <a class="underline underline-offset-4 hover:text-amber" href="{{ route('about') }}#photo-credits">Photo credits</a>
             </nav>
         </div>
     </div>
