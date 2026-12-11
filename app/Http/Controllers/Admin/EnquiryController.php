@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Jobs\SyncEnquiryToGhl;
 use App\Jobs\SyncEnquiryToSheet;
 use App\Services\SheetClient;
@@ -50,14 +51,14 @@ class EnquiryController extends Controller
             'status' => ['required', 'in:'.implode(',', array_keys(Enquiry::STATUSES))],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
-        $enquiry->update($data);
+        app(History::class)->track('enquiry', $enquiry, fn () => $enquiry->update($data));
 
         return back()->with('status', 'Enquiry updated.');
     }
 
     public function destroy(Enquiry $enquiry)
     {
-        $enquiry->delete();
+        app(History::class)->track('enquiry', $enquiry, fn () => $enquiry->delete(), 'deleted');
 
         return redirect()->route('admin.enquiries.index')->with('status', 'Enquiry deleted.');
     }

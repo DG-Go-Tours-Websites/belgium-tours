@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
+use App\Services\History\ModelResource;
 use App\Models\Destination;
 use App\Models\Package;
 use App\Models\PackageImage;
@@ -15,6 +17,11 @@ use Illuminate\Validation\Rule;
 
 class PackageController extends Controller
 {
+    public const MESSAGES = [
+        'existing.*.alt.required' => 'Every gallery photo needs a description (alt text).',
+        'original_price.gt' => 'The original price must be higher than the current (From) price, otherwise it would not look like a reduction.',
+    ];
+
     public function index()
     {
         return view('admin.packages.index', ['packages' => Package::with(['tourType', 'destination'])->orderBy('sort')->get()]);
@@ -27,8 +34,12 @@ class PackageController extends Controller
 
     public function store(Request $request, ImageService $images)
     {
-        $package = new Package;
-        $this->persist($request, $package, $images);
+        $package = app(History::class)->track('package', null, function () use ($request, $images) {
+            $package = new Package;
+            $this->persist($request, $package, $images);
+
+            return $package;
+        });
 
         return redirect()->route('admin.packages.edit', $package)->with('status', 'Package created. Add gallery photos below if you like.');
     }
@@ -40,16 +51,16 @@ class PackageController extends Controller
 
     public function update(Request $request, Package $package, ImageService $images)
     {
-        $this->persist($request, $package, $images);
+        app(History::class)->track('package', $package, fn () => $this->persist($request, $package, $images));
 
         return back()->with('status', 'Package saved.');
     }
 
     public function destroy(Package $package)
     {
-        $package->delete();
+        app(History::class)->track('package', $package, fn () => $package->trash(), 'deleted');
 
-        return redirect()->route('admin.packages.index')->with('status', 'Package deleted.');
+        return redirect()->route('admin.packages.index')->with('status', 'Package moved to Trash.');
     }
 
     public function duplicate(Package $package)
@@ -60,11 +71,14 @@ class PackageController extends Controller
         $copy->is_published = false;
         $copy->is_featured = false;
         $copy->sort = Package::max('sort') + 1;
-        $copy->save();
+        app(History::class)->track('package', null, function () use ($package, $copy) {
+            $copy->save();
+            foreach ($package->images as $img) {
+                $copy->images()->create($img->only(['path', 'alt', 'sort']));
+            }
 
-        foreach ($package->images as $img) {
-            $copy->images()->create($img->only(['path', 'alt', 'sort']));
-        }
+            return $copy;
+        });
 
         return redirect()->route('admin.packages.edit', $copy)->with('status', 'Duplicated as a draft. Edit the copy below.');
     }
@@ -72,7 +86,7 @@ class PackageController extends Controller
     public function toggle(Package $package, string $field)
     {
         abort_unless(in_array($field, ['is_published', 'is_featured'], true), 404);
-        $package->update([$field => ! $package->{$field}]);
+        app(History::class)->track('package', $package, fn () => $package->update([$field => ! $package->{$field}]));
 
         return back()->with('status', $field === 'is_published' ? ($package->is_published ? 'Published.' : 'Unpublished.') : ($package->is_featured ? 'Marked as featured.' : 'No longer featured.'));
     }
@@ -80,7 +94,9 @@ class PackageController extends Controller
     public function reorder(Request $request)
     {
         foreach ((array) $request->input('sort', []) as $id => $sort) {
-            Package::whereKey($id)->update(['sort' => (int) $sort]);
+            if ($package = Package::find($id)) {
+                app(History::class)->track('package', $package, fn () => $package->update(['sort' => (int) $sort]));
+            }
         }
 
         return back()->with('status', 'Order saved.');
@@ -89,7 +105,7 @@ class PackageController extends Controller
     public function destroyImage(Package $package, PackageImage $image)
     {
         abort_unless($image->package_id === $package->id, 404);
-        $image->delete();
+        app(History::class)->track('package', $package, fn () => $image->delete());
 
         return back()->with('status', 'Photo removed.');
     }
@@ -117,21 +133,75 @@ class PackageController extends Controller
     }
 
     /** Split a textarea into trimmed non-empty lines. */
-    private function lines(?string $text): array
+    private static function lines(?string $text): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text))));
     }
 
     private function persist(Request $request, Package $package, ImageService $images): void
     {
-        $data = $request->validate([
+        $data = $request->validate(self::rules($package, $request->filled('price_from')), self::MESSAGES);
+
+        // A new hero photo needs alt text, and so does every new gallery photo.
+        if ($request->hasFile('hero_image') && blank($request->input('hero_image_alt'))) {
+            back()->withErrors(['hero_image_alt' => 'Please describe the hero photo (alt text).'])->throwResponse();
+        }
+        foreach ((array) $request->file('new_images', []) as $i => $row) {
+            if (! empty($row['file']) && blank($request->input("new_images.$i.alt"))) {
+                back()->withErrors(["new_images.$i.alt" => 'Every new gallery photo needs a description (alt text).'])->throwResponse();
+            }
+        }
+
+        $attributes = self::attributes($data);
+        $attributes['slug'] = $attributes['slug'] ?: ($package->exists ? $package->slug : $this->uniqueSlug(Str::slug($data['title'])));
+        // The lists only offer live items: a link to one in Trash is kept, so it comes back with the item.
+        foreach (['tour_type_id' => 'tourType', 'destination_id' => 'destination'] as $field => $relation) {
+            if (! $attributes[$field] && $package->exists && $package->{$relation}()->onlyTrashed()->exists()) {
+                $attributes[$field] = $package->{$field};
+            }
+        }
+
+        $package->fill($attributes + [
+            'hero_image_alt' => $data['hero_image_alt'] ?? $package->hero_image_alt,
+            'noindex' => $request->boolean('noindex'),
+            'is_published' => $request->boolean('is_published'),
+            'is_featured' => $request->boolean('is_featured'),
+            'sort' => (int) $request->input('sort', $package->sort ?? 0),
+        ]);
+
+        if ($request->hasFile('hero_image')) {
+            $package->hero_image = $images->store($request->file('hero_image'), $data['hero_image_alt'])->path;
+        }
+        if ($request->hasFile('social_image')) {
+            $base = $images->store($request->file('social_image'))->path;
+            $package->social_image = $base.'-1600.webp';
+        }
+        $package->save();
+        $package->experiences()->sync(ModelResource::keepTrashedLinks($package->experiences(), (array) $request->input('experience_ids', [])));
+        $package->travelStyles()->sync(ModelResource::keepTrashedLinks($package->travelStyles(), (array) $request->input('travel_style_ids', [])));
+
+        foreach ((array) $request->input('existing', []) as $id => $row) {
+            $package->images()->whereKey($id)->update(['alt' => $row['alt'], 'sort' => (int) ($row['sort'] ?? 0)]);
+        }
+        foreach ((array) $request->file('new_images', []) as $i => $row) {
+            if (! empty($row['file'])) {
+                $alt = $request->input("new_images.$i.alt");
+                $package->images()->create(['path' => $images->store($row['file'], $alt)->path, 'alt' => $alt, 'sort' => 100 + $i]);
+            }
+        }
+    }
+
+    /** The form's rules, shared with "Restore this version". */
+    public static function rules(Package $package, bool $hasPrice): array
+    {
+        return [
             'title' => ['required', 'string', 'max:160'],
             'slug' => ['nullable', 'alpha_dash', 'max:160', Rule::unique('packages', 'slug')->ignore($package->id)],
             'tour_type_id' => ['nullable', 'exists:tour_types,id'],
             'destination_id' => ['nullable', 'exists:destinations,id'],
             'nights' => ['required', 'integer', 'min:0', 'max:365'],
             'price_from' => ['nullable', 'numeric', 'min:0'],
-            'original_price' => ['nullable', 'numeric', 'min:0', Rule::when($request->filled('price_from'), ['gt:price_from'])],
+            'original_price' => ['nullable', 'numeric', 'min:0', Rule::when($hasPrice, ['gt:price_from'])],
             'currency' => ['required', 'in:EUR,USD,GBP'],
             'route' => ['nullable', 'string', 'max:160'],
             'summary' => ['nullable', 'string', 'max:600'],
@@ -142,6 +212,8 @@ class PackageController extends Controller
             'itinerary' => ['nullable', 'array'],
             'itinerary.*.title' => ['nullable', 'string', 'max:160'],
             'itinerary.*.text' => ['nullable', 'string', 'max:3000'],
+            'itinerary.*.points' => ['nullable', 'array'],
+            'itinerary.*.points.*' => ['string', 'max:300'],
             'faqs' => ['nullable', 'array'],
             'faqs.*.question' => ['nullable', 'string', 'max:255'],
             'faqs.*.answer' => ['nullable', 'string', 'max:2000'],
@@ -158,24 +230,15 @@ class PackageController extends Controller
             'new_images.*.alt' => ['nullable', 'string', 'max:200'],
             'existing.*.alt' => ['required', 'string', 'max:200'],
             'existing.*.sort' => ['nullable', 'integer'],
-        ], [
-            'existing.*.alt.required' => 'Every gallery photo needs a description (alt text).',
-            'original_price.gt' => 'The original price must be higher than the current (From) price, otherwise it would not look like a reduction.',
-        ]);
+        ];
+    }
 
-        // A new hero photo needs alt text, and so does every new gallery photo.
-        if ($request->hasFile('hero_image') && blank($request->input('hero_image_alt'))) {
-            back()->withErrors(['hero_image_alt' => 'Please describe the hero photo (alt text).'])->throwResponse();
-        }
-        foreach ((array) $request->file('new_images', []) as $i => $row) {
-            if (! empty($row['file']) && blank($request->input("new_images.$i.alt"))) {
-                back()->withErrors(["new_images.$i.alt" => 'Every new gallery photo needs a description (alt text).'])->throwResponse();
-            }
-        }
-
-        $package->fill([
+    /** Validated form values to columns: cleaned HTML, textareas to lists, empty rows dropped. */
+    public static function attributes(array $data): array
+    {
+        return [
             'title' => $data['title'],
-            'slug' => ($data['slug'] ?? null) ?: ($package->exists ? $package->slug : $this->uniqueSlug(Str::slug($data['title']))),
+            'slug' => $data['slug'] ?? null,
             'tour_type_id' => $data['tour_type_id'] ?? null,
             'destination_id' => $data['destination_id'] ?? null,
             'nights' => $data['nights'],
@@ -186,39 +249,13 @@ class PackageController extends Controller
             'route' => $data['route'] ?? null,
             'summary' => $data['summary'] ?? null,
             'description' => Html::clean($data['description'] ?? null),
-            'highlights' => $this->lines($data['highlights'] ?? '') ?: null,
-            'inclusions' => $this->lines($data['inclusions'] ?? '') ?: null,
-            'exclusions' => $this->lines($data['exclusions'] ?? '') ?: null,
+            'highlights' => self::lines($data['highlights'] ?? '') ?: null,
+            'inclusions' => self::lines($data['inclusions'] ?? '') ?: null,
+            'exclusions' => self::lines($data['exclusions'] ?? '') ?: null,
             'itinerary' => collect($data['itinerary'] ?? [])->filter(fn ($r) => filled($r['title'] ?? null) || filled($r['text'] ?? null))->values()->all() ?: null,
             'faqs' => collect($data['faqs'] ?? [])->filter(fn ($r) => filled($r['question'] ?? null) && filled($r['answer'] ?? null))->values()->all() ?: null,
             'seo_title' => $data['seo_title'] ?? null,
             'meta_description' => $data['meta_description'] ?? null,
-            'hero_image_alt' => $data['hero_image_alt'] ?? $package->hero_image_alt,
-            'noindex' => $request->boolean('noindex'),
-            'is_published' => $request->boolean('is_published'),
-            'is_featured' => $request->boolean('is_featured'),
-            'sort' => (int) $request->input('sort', $package->sort ?? 0),
-        ]);
-
-        if ($request->hasFile('hero_image')) {
-            $package->hero_image = $images->store($request->file('hero_image'), $data['hero_image_alt'])->path;
-        }
-        if ($request->hasFile('social_image')) {
-            $base = $images->store($request->file('social_image'))->path;
-            $package->social_image = $base.'-1600.webp';
-        }
-        $package->save();
-        $package->experiences()->sync($request->input('experience_ids', []));
-        $package->travelStyles()->sync($request->input('travel_style_ids', []));
-
-        foreach ((array) $request->input('existing', []) as $id => $row) {
-            $package->images()->whereKey($id)->update(['alt' => $row['alt'], 'sort' => (int) ($row['sort'] ?? 0)]);
-        }
-        foreach ((array) $request->file('new_images', []) as $i => $row) {
-            if (! empty($row['file'])) {
-                $alt = $request->input("new_images.$i.alt");
-                $package->images()->create(['path' => $images->store($row['file'], $alt)->path, 'alt' => $alt, 'sort' => 100 + $i]);
-            }
-        }
+        ];
     }
 }

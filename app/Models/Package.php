@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Package extends Model
 {
+    use Trashable;
+
     protected $fillable = [
         'title', 'slug', 'tour_type_id', 'destination_id', 'nights', 'price_from', 'original_price', 'currency', 'route',
         'summary', 'description', 'highlights', 'itinerary', 'inclusions', 'exclusions', 'faqs',

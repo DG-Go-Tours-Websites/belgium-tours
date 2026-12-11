@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\Setting;
 use App\Services\GhlClient;
 use Illuminate\Http\Request;
@@ -32,11 +33,23 @@ class GhlController extends Controller
 
     public function update(Request $request, GhlClient $ghl)
     {
-        $data = $request->validate([
+        $data = $request->validate(self::rules(), ['location_id.regex' => 'The Location ID can only contain letters, numbers, dashes and underscores.']);
+
+        app(History::class)->track('settings', 'ghl', fn () => $this->persist($request, $data, $ghl));
+
+        return back()->with('status', 'GoHighLevel settings saved.');
+    }
+
+    public static function rules(): array
+    {
+        return [
             'location_id' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9_-]*$/'],
             'api_token' => ['nullable', 'string', 'max:400'],
-        ], ['location_id.regex' => 'The Location ID can only contain letters, numbers, dashes and underscores.']);
+        ];
+    }
 
+    private function persist(Request $request, array $data, GhlClient $ghl): void
+    {
         Setting::put('ghl_location_id', preg_replace('/\s+/', '', (string) ($data['location_id'] ?? '')) ?: null);
 
         if ($request->boolean('token_remove')) {
@@ -48,8 +61,6 @@ class GhlController extends Controller
 
         Setting::put('ghl_enabled', $request->boolean('send') ? '1' : '0');
         \Illuminate\Support\Facades\Cache::forget('ghl.field_ids.'.$ghl->locationId());
-
-        return back()->with('status', 'GoHighLevel settings saved.');
     }
 
     /** Pasted tokens often carry a trailing newline, surrounding quotes or a "Bearer " prefix: none of those belong to the token. */

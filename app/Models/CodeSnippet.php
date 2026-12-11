@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CodeSnippet extends Model
 {
+    use Trashable;
+
     public const TYPES = ['script' => 'Script (JavaScript)', 'style' => 'Style (CSS)', 'html' => 'HTML (any code, tracking pixel, widget)'];
 
     public const PLACEMENTS = [

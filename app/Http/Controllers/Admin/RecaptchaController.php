@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\Setting;
 use App\Services\Recaptcha;
 use Illuminate\Http\Request;
@@ -31,11 +32,23 @@ class RecaptchaController extends Controller
 
     public function update(Request $request)
     {
-        $data = $request->validate([
+        $data = $request->validate(self::rules(), ['site_key.regex' => 'The site key can only contain letters, numbers, dashes and underscores.', 'secret_key.regex' => 'The secret key can only contain letters, numbers, dashes and underscores.']);
+
+        app(History::class)->track('settings', 'recaptcha', fn () => $this->persist($request, $data));
+
+        return back()->with('status', 'reCAPTCHA settings saved.');
+    }
+
+    public static function rules(): array
+    {
+        return [
             'site_key' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z0-9_-]*$/'],
             'secret_key' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z0-9_-]*$/'],
-        ], ['site_key.regex' => 'The site key can only contain letters, numbers, dashes and underscores.', 'secret_key.regex' => 'The secret key can only contain letters, numbers, dashes and underscores.']);
+        ];
+    }
 
+    private function persist(Request $request, array $data): void
+    {
         Setting::put('recaptcha_site_key', trim((string) ($data['site_key'] ?? '')) ?: null);
 
         if ($request->boolean('secret_remove')) {
@@ -46,8 +59,6 @@ class RecaptchaController extends Controller
         // A blank secret box keeps the saved one.
 
         Setting::put('recaptcha_enabled', $request->boolean('enabled') ? '1' : '0');
-
-        return back()->with('status', 'reCAPTCHA settings saved.');
     }
 
     public function test(Recaptcha $recaptcha)

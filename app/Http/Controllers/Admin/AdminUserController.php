@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\AdminUser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,8 +27,9 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', 'unique:admin_users,email'],
             'password' => ['required', 'confirmed', Password::defaults(), $this->notPersonal($request)],
+            'role' => ['sometimes', Rule::in(array_keys(AdminUser::ROLES))],
         ]);
-        AdminUser::create($data);
+        app(History::class)->track('admin_user', null, fn () => AdminUser::create($data));
 
         return redirect()->route('admin.users.index')->with('status', 'Admin added.');
     }
@@ -43,11 +45,16 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('admin_users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'confirmed', Password::defaults(), $this->notPersonal($request)],
+            'role' => ['sometimes', Rule::in(array_keys(AdminUser::ROLES))],
         ]);
+        // Nobody takes away their own admin role, so there is always someone who can manage the site.
+        if ($user->is($request->user()) && ($data['role'] ?? $user->role) !== $user->role) {
+            return back()->withErrors(['role' => 'You cannot change your own role.']);
+        }
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
         }
-        $user->update($data);
+        app(History::class)->track('admin_user', $user, fn () => $user->update($data));
 
         return redirect()->route('admin.users.index')->with('status', 'Admin saved.');
     }
@@ -60,7 +67,7 @@ class AdminUserController extends Controller
         if (AdminUser::count() <= 1) {
             return back()->withErrors(['user' => 'You cannot delete the last admin.']);
         }
-        $user->delete();
+        app(History::class)->track('admin_user', $user, fn () => $user->delete(), 'deleted');
 
         return back()->with('status', 'Admin removed.');
     }
@@ -71,8 +78,10 @@ class AdminUserController extends Controller
         $request->validate(['current_password' => ['required', 'current_password']], [
             'current_password.*' => 'Enter your own password to confirm.',
         ]);
-        $user->clearTwoFactor();
-        $user->passkeys()->delete();
+        app(History::class)->track('admin_user', $user, function () use ($user) {
+            $user->clearTwoFactor();
+            $user->passkeys()->delete();
+        });
 
         return back()->with('status', 'Two-factor sign-in and passkeys removed for '.$user->name.'.');
     }

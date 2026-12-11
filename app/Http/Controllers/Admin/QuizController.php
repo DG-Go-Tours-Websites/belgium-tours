@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\QuizOption;
 use App\Models\QuizStep;
 use App\Support\Icons;
@@ -19,6 +20,19 @@ class QuizController extends Controller
         ]);
     }
 
+    public static function stepRules(): array
+    {
+        return ['question' => ['required', 'string', 'max:255'], 'type' => ['required', 'in:tiles,select'], 'sort' => ['nullable', 'integer', 'min:0']];
+    }
+
+    public static function optionRules(): array
+    {
+        return [
+            'label' => ['required', 'string', 'max:120'], 'value' => ['required', 'string', 'max:100'],
+            'icon' => ['nullable', 'string', 'max:40'], 'sort' => ['nullable', 'integer', 'min:0'],
+        ];
+    }
+
     public function storeStep(Request $request)
     {
         $data = $request->validate([
@@ -33,55 +47,48 @@ class QuizController extends Controller
             $key = $base.'_'.$i++;
         }
 
-        QuizStep::create($data + ['key' => $key, 'sort' => QuizStep::max('sort') + 1, 'active' => false]);
+        app(History::class)->track('quiz_step', null, fn () => QuizStep::create($data + ['key' => $key, 'sort' => QuizStep::max('sort') + 1, 'active' => false]));
 
         return back()->with('status', 'Step added but switched off. Add its options, then switch it on.');
     }
 
     public function updateStep(Request $request, QuizStep $step)
     {
-        $data = $request->validate([
-            'question' => ['required', 'string', 'max:255'],
-            'type' => ['required', 'in:tiles,select'],
-            'sort' => ['nullable', 'integer', 'min:0'],
-        ]);
-        $step->update($data + ['active' => $request->boolean('active')]);
+        $data = $request->validate(self::stepRules());
+        app(History::class)->track('quiz_step', $step, fn () => $step->update($data + ['active' => $request->boolean('active')]));
 
         return back()->with('status', 'Step saved.');
     }
 
     public function destroyStep(QuizStep $step)
     {
-        $step->delete();
+        app(History::class)->track('quiz_step', $step, fn () => $step->trash(), 'deleted');
 
-        return back()->with('status', 'Step deleted.');
+        return back()->with('status', 'Step moved to Trash.');
     }
 
     public function storeOption(Request $request, QuizStep $step)
     {
         $data = $request->validate(['label' => ['required', 'string', 'max:120'], 'icon' => ['nullable', 'string', 'max:40']]);
-        $step->options()->create([
+        app(History::class)->track('quiz_step', $step, fn () => $step->options()->create([
             'label' => $data['label'], 'value' => Str::slug($data['label']) ?: Str::random(6),
             'icon' => $data['icon'] ?? null, 'sort' => ($step->options()->max('sort') ?? 0) + 1,
-        ]);
+        ]));
 
         return back()->with('status', 'Option added.');
     }
 
     public function updateOption(Request $request, QuizOption $option)
     {
-        $data = $request->validate([
-            'label' => ['required', 'string', 'max:120'], 'value' => ['required', 'string', 'max:100'],
-            'icon' => ['nullable', 'string', 'max:40'], 'sort' => ['nullable', 'integer', 'min:0'],
-        ]);
-        $option->update($data + ['active' => $request->boolean('active')]);
+        $data = $request->validate(self::optionRules());
+        app(History::class)->track('quiz_step', $option->step, fn () => $option->update($data + ['active' => $request->boolean('active')]));
 
         return back()->with('status', 'Option saved.');
     }
 
     public function destroyOption(QuizOption $option)
     {
-        $option->delete();
+        app(History::class)->track('quiz_step', $option->step, fn () => $option->delete());
 
         return back()->with('status', 'Option deleted.');
     }

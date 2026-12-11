@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Destination extends Model
 {
+    use Trashable;
+
     protected $fillable = ['name', 'slug', 'sort', 'active'];
 
     protected function casts(): array

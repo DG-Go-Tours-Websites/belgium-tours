@@ -2,11 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class QuizStep extends Model
 {
+    use Trashable;
+
+    public function slugColumn(): ?string
+    {
+        return 'key';
+    }
+
     protected $fillable = ['key', 'question', 'type', 'icon', 'sort', 'active'];
 
     protected function casts(): array

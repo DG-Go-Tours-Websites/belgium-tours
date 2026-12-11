@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /** A destination (Bruges, Ghent, ...): one accordion panel on the home page and one card on the Destinations page. Visitors only see the word "Destinations". */
 class Experience extends Model
 {
+    use Trashable;
+
     protected $fillable = ['name', 'slug', 'description', 'intro', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active'];
 
     protected function casts(): array

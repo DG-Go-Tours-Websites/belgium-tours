@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Experience;
 use App\Models\Package;
 use App\Models\TravelStyle;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -13,6 +14,7 @@ use Illuminate\Support\Str;
  * Packages are linked to a style by matching words in the package title, route and highlights, so the trip counts shown are always real.
  * Safe to run again: a style that already exists keeps its edited text, it only gains any package links it is missing.
  */
+// Also run by a migration that is older than the Trash columns, hence the withoutGlobalScope calls.
 class TravelStyleSeeder extends Seeder
 {
     /** [name, short line, intro paragraph, photo, alt text, focal point, words that link a package to this style] */
@@ -56,14 +58,14 @@ class TravelStyleSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->styles() as $i => [$name, $line, $intro, $photo, $alt, $focus, $words]) {
-            $style = TravelStyle::firstOrCreate(['slug' => Str::slug($name)], [
+            $style = TravelStyle::withoutGlobalScope(SoftDeletingScope::class)->firstOrCreate(['slug' => Str::slug($name)], [
                 'name' => $name, 'description' => $line, 'intro' => $intro,
                 'image' => 'images/photos/'.$photo, 'image_alt' => $alt, 'image_focus' => $focus, 'sort' => $i + 1, 'active' => true,
             ]);
 
             // A style that has no trips yet gets them by keyword (a style that already has trips keeps exactly the ones an admin chose).
-            if ($style->packages()->doesntExist()) {
-                $ids = Package::all()->filter(function ($p) use ($words) {
+            if ($style->packages()->withoutGlobalScope(SoftDeletingScope::class)->doesntExist()) {
+                $ids = Package::withoutGlobalScope(SoftDeletingScope::class)->get()->filter(function ($p) use ($words) {
                     $text = $p->title.' '.$p->route.' '.implode(' ', (array) $p->highlights);
 
                     return collect($words)->contains(fn ($w) => stripos($text, $w) !== false);
@@ -73,7 +75,7 @@ class TravelStyleSeeder extends Seeder
         }
 
         foreach (self::destinationIntros() as $slug => $intro) {
-            Experience::where('slug', $slug)->whereNull('intro')->update(['intro' => $intro]);
+            Experience::withoutGlobalScope(SoftDeletingScope::class)->where('slug', $slug)->whereNull('intro')->update(['intro' => $intro]);
         }
     }
 }

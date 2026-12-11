@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Media;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -55,13 +56,35 @@ class ImageService
         ]);
     }
 
+    /** Remove a library photo for good. Its files stay on disk while any page or package still uses them. */
     public function delete(Media $media): void
     {
-        $base = Str::after($media->path, 'storage/');
-        foreach (self::WIDTHS as $w) {
-            Storage::disk('public')->delete("$base-$w.webp");
+        if (! $this->inUse($media->path)) {
+            $base = Str::after($media->path, 'storage/');
+            foreach (self::WIDTHS as $w) {
+                Storage::disk('public')->delete("$base-$w.webp");
+            }
         }
-        $media->delete();
+        $media->forceDelete();
+    }
+
+    private function inUse(string $path): bool
+    {
+        $places = [
+            'packages' => ['hero_image', 'social_image', 'description'], 'package_images' => ['path'], 'tour_types' => ['image'],
+            'experiences' => ['image'], 'travel_styles' => ['image'], 'testimonials' => ['photo'], 'team_members' => ['photo'],
+            'posts' => ['image', 'body'], 'pages' => ['content', 'body'], 'settings' => ['value'], 'code_snippets' => ['code'],
+        ];
+        $name = basename($path); // the random file name: also found inside JSON, where slashes are escaped
+        foreach ($places as $table => $columns) {
+            foreach ($columns as $column) {
+                if (DB::table($table)->where($column, 'like', "%{$name}%")->exists()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /** Respect the camera's rotation flag on JPEGs. */

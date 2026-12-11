@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'login.door' => \App\Http\Middleware\LoginDoor::class,
             'login.guard' => \App\Http\Middleware\BlockAttackers::class,
             'admin.2fa' => \App\Http\Middleware\RequireTwoFactor::class,
+            'admin.role' => \App\Http\Middleware\RequireAdminRole::class,
         ]);
         // With a custom login URL, a signed-out visitor to /admin gets a 404 rather than being shown where it is.
         $middleware->redirectGuestsTo(function () {

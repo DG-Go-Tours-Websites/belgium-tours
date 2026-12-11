@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Mail\SecurityAlert;
 use App\Models\IpBlock;
 use App\Models\LoginFailure;
@@ -33,9 +34,9 @@ class SecurityController extends Controller
         ]);
     }
 
-    public function update(Request $request)
+    public static function rules(): array
     {
-        $data = $request->validate([
+        return [
             'current_password' => ['required', 'current_password'],
             'max_attempts' => ['required', 'integer', 'min:3', 'max:20'],
             'window_minutes' => ['required', 'integer', 'min:1', 'max:1440'],
@@ -61,7 +62,12 @@ class SecurityController extends Controller
             }],
             'abuse_key' => ['nullable', 'string', 'max:200'],
             'abuse_threshold' => ['required', 'integer', 'min:25', 'max:100'],
-        ], [
+        ];
+    }
+
+    public function update(Request $request)
+    {
+        $data = $request->validate(self::rules(), [
             'current_password.required' => 'Enter your password to save security settings.',
             'current_password.current_password' => 'That password is not correct.',
             'login_path.regex' => 'The login address needs 4 to 40 characters: lowercase letters, numbers and dashes.',
@@ -72,6 +78,21 @@ class SecurityController extends Controller
             return back()->withInput()->withErrors(['require_2fa' => 'Turn on two-factor for your own account first (My sign-in security).']);
         }
 
+        app(History::class)->track('settings', 'security', fn () => $this->persist($request, $data));
+
+        $message = 'Security settings saved.';
+        if (SecuritySettings::loginPath()) {
+            $message .= ' Your login page is now '.SecuritySettings::loginUrl().' . Bookmark it: /admin/login no longer works.';
+        }
+        if (! empty($data['trusted_ips']) && ! IpUtils::checkIp((string) $request->ip(), SecuritySettings::trustedIps())) {
+            $message .= ' Note: your own address ('.$request->ip().') is not on the trusted list.';
+        }
+
+        return back()->with('status', $message);
+    }
+
+    private function persist(Request $request, array $data): void
+    {
         foreach (['max_attempts', 'window_minutes', 'block_minutes', 'abuse_threshold'] as $field) {
             Setting::put('sec_'.$field, (string) $data[$field]);
         }
@@ -86,16 +107,6 @@ class SecurityController extends Controller
         } elseif (filled($data['abuse_key'] ?? null)) {
             Setting::put('sec_abuse_key', Crypt::encryptString(preg_replace('/\s+/', '', $data['abuse_key'])));
         }
-
-        $message = 'Security settings saved.';
-        if (SecuritySettings::loginPath()) {
-            $message .= ' Your login page is now '.SecuritySettings::loginUrl().' . Bookmark it: /admin/login no longer works.';
-        }
-        if (! empty($data['trusted_ips']) && ! IpUtils::checkIp((string) $request->ip(), SecuritySettings::trustedIps())) {
-            $message .= ' Note: your own address ('.$request->ip().') is not on the trusted list.';
-        }
-
-        return back()->with('status', $message);
     }
 
     public function testAlert(Request $request)
@@ -130,6 +141,7 @@ class SecurityController extends Controller
     public function unblock(IpBlock $block, LoginGuard $guard)
     {
         $guard->unblock($block->ip);
+        app(History::class)->event('Settings', 'Unblocked IP address '.$block->ip);
 
         return back()->with('status', $block->ip.' is unblocked.');
     }

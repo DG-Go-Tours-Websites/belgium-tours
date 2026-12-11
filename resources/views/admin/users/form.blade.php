@@ -8,6 +8,13 @@
     @if($user->exists)@method('PUT')@endif
     <x-admin.input name="name" label="Name" :value="$user->name" :required="true" />
     <x-admin.input name="email" type="email" label="Email" :value="$user->email" :required="true" />
+    <div>
+        <label for="role" class="mb-1 block text-sm font-semibold">Role</label>
+        <select id="role" name="role" class="block min-h-11 w-full rounded-xl border-2 border-slate/30 bg-white px-3.5 py-2 focus:border-ink focus:outline-none" @disabled($user->is(auth()->user()))>
+            @foreach(\App\Models\AdminUser::ROLES as $value => $label)<option value="{{ $value }}" @selected(old('role', $user->exists ? $user->role : 'editor') === $value)>{{ $label }}</option>@endforeach
+        </select>
+        <p class="mt-1 text-sm text-slate">Admins can do everything. Editors can edit content and enquiries and view History and Trash, but cannot restore, delete permanently or open settings, security and admin users.</p>
+    </div>
     <x-admin.input name="password" type="password" label="{{ $user->exists ? 'New password (leave blank to keep)' : 'Password' }}" :required="! $user->exists" autocomplete="new-password" help="At least 12 characters with upper and lower case letters, a number and a symbol. Not your name or email." />
     <x-admin.input name="password_confirmation" type="password" label="Repeat password" autocomplete="new-password" />
     <div class="flex gap-3"><x-button type="submit">Save</x-button><x-button :href="route('admin.users.index')" variant="outline">Cancel</x-button></div>

@@ -35,10 +35,16 @@
         ['admin.ghl.edit', 'GoHighLevel', 'globe'],
         ['admin.sheets.edit', 'Google Sheets', 'wallet'],
         ['admin.recaptcha.edit', 'reCAPTCHA', 'shield'],
+        ['admin.history.index', 'History', 'calendar'],
+        ['admin.trash.index', 'Trash', 'shield'],
         ['admin.users.index', 'Admin users', 'users'],
         ['admin.security.edit', 'Security', 'shield'],
         ['admin.account.show', 'My sign-in security', 'shield'],
     ];
+    if (! auth()->user()->isAdmin()) {
+        $adminOnly = ['admin.settings.edit', 'admin.snippets.index', 'admin.ghl.edit', 'admin.sheets.edit', 'admin.recaptcha.edit', 'admin.users.index', 'admin.security.edit'];
+        $links = array_filter($links, fn ($link) => ! in_array($link[0], $adminOnly, true));
+    }
 @endphp
 <div class="flex min-h-screen">
     <aside class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full admin-sidebar text-cream transition-transform lg:static lg:translate-x-0" :class="nav && '!translate-x-0'">

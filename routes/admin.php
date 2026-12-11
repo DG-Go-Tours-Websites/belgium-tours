@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\TravelStyleController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\GhlController;
+use App\Http\Controllers\Admin\HistoryController;
+use App\Http\Controllers\Admin\TrashController;
 use App\Http\Controllers\Admin\SheetController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PackageController;
@@ -54,12 +56,6 @@ Route::prefix('admin')->name('admin.')->group(function () use ($signIn) {
         Route::post('account/passkeys', [AccountController::class, 'storePasskey'])->name('account.passkeys.store');
         Route::delete('account/passkeys/{passkey}', [AccountController::class, 'destroyPasskey'])->whereNumber('passkey')->name('account.passkeys.destroy');
 
-        Route::get('security', [SecurityController::class, 'edit'])->name('security.edit');
-        Route::put('security', [SecurityController::class, 'update'])->name('security.update');
-        Route::post('security/test-alert', [SecurityController::class, 'testAlert'])->name('security.test-alert');
-        Route::post('security/test-network', [SecurityController::class, 'testNetwork'])->name('security.test-network');
-        Route::delete('security/blocks/{block}', [SecurityController::class, 'unblock'])->name('security.unblock');
-        Route::post('users/{user}/reset-two-factor', [AdminUserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
 
         Route::get('enquiries/export', [EnquiryController::class, 'export'])->name('enquiries.export');
         Route::post('enquiries/{enquiry}/ghl-retry', [EnquiryController::class, 'retryGhl'])->name('enquiries.ghl-retry');
@@ -98,23 +94,41 @@ Route::prefix('admin')->name('admin.')->group(function () use ($signIn) {
         Route::post('media', [MediaController::class, 'store'])->name('media.store');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
-        Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
-        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
-        Route::get('ghl', [GhlController::class, 'edit'])->name('ghl.edit');
-        Route::put('ghl', [GhlController::class, 'update'])->name('ghl.update');
-        Route::post('ghl/test', [GhlController::class, 'test'])->name('ghl.test');
-        Route::post('ghl/setup', [GhlController::class, 'setup'])->name('ghl.setup');
-        Route::post('snippets/{snippet}/toggle', [CodeSnippetController::class, 'toggle'])->name('snippets.toggle');
-        Route::resource('snippets', CodeSnippetController::class)->except('show');
-        Route::get('sheets', [SheetController::class, 'edit'])->name('sheets.edit');
-        Route::put('sheets', [SheetController::class, 'update'])->name('sheets.update');
-        Route::post('sheets/test', [SheetController::class, 'test'])->name('sheets.test');
-        Route::post('sheets/backfill', [SheetController::class, 'backfill'])->name('sheets.backfill');
-        Route::get('recaptcha', [RecaptchaController::class, 'edit'])->name('recaptcha.edit');
-        Route::put('recaptcha', [RecaptchaController::class, 'update'])->name('recaptcha.update');
-        Route::post('recaptcha/test', [RecaptchaController::class, 'test'])->name('recaptcha.test');
 
-        Route::resource('users', AdminUserController::class)->except('show')->parameters(['users' => 'user']);
+        Route::get('history', [HistoryController::class, 'index'])->name('history.index');
+        Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
+
+        // Admins only. Editors get 403 here.
+        Route::middleware('admin.role')->group(function () {
+            Route::get('history/{entry}', [HistoryController::class, 'show'])->name('history.show');
+            Route::post('history/{entry}/restore', [HistoryController::class, 'restore'])->name('history.restore');
+            Route::post('trash/passkey-options', [TrashController::class, 'passkeyOptions'])->middleware('throttle:admin-passkey')->name('trash.passkey-options');
+            Route::post('trash/{type}/{id}/restore', [TrashController::class, 'restore'])->whereNumber('id')->name('trash.restore');
+            Route::delete('trash/{type}/{id}', [TrashController::class, 'destroy'])->whereNumber('id')->middleware('throttle:admin-passkey')->name('trash.destroy');
+
+            Route::get('security', [SecurityController::class, 'edit'])->name('security.edit');
+            Route::put('security', [SecurityController::class, 'update'])->name('security.update');
+            Route::post('security/test-alert', [SecurityController::class, 'testAlert'])->name('security.test-alert');
+            Route::post('security/test-network', [SecurityController::class, 'testNetwork'])->name('security.test-network');
+            Route::delete('security/blocks/{block}', [SecurityController::class, 'unblock'])->name('security.unblock');
+            Route::post('users/{user}/reset-two-factor', [AdminUserController::class, 'resetTwoFactor'])->name('users.reset-two-factor');
+            Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
+            Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::get('ghl', [GhlController::class, 'edit'])->name('ghl.edit');
+            Route::put('ghl', [GhlController::class, 'update'])->name('ghl.update');
+            Route::post('ghl/test', [GhlController::class, 'test'])->name('ghl.test');
+            Route::post('ghl/setup', [GhlController::class, 'setup'])->name('ghl.setup');
+            Route::post('snippets/{snippet}/toggle', [CodeSnippetController::class, 'toggle'])->name('snippets.toggle');
+            Route::resource('snippets', CodeSnippetController::class)->except('show');
+            Route::get('sheets', [SheetController::class, 'edit'])->name('sheets.edit');
+            Route::put('sheets', [SheetController::class, 'update'])->name('sheets.update');
+            Route::post('sheets/test', [SheetController::class, 'test'])->name('sheets.test');
+            Route::post('sheets/backfill', [SheetController::class, 'backfill'])->name('sheets.backfill');
+            Route::get('recaptcha', [RecaptchaController::class, 'edit'])->name('recaptcha.edit');
+            Route::put('recaptcha', [RecaptchaController::class, 'update'])->name('recaptcha.update');
+            Route::post('recaptcha/test', [RecaptchaController::class, 'test'])->name('recaptcha.test');
+            Route::resource('users', AdminUserController::class)->except('show')->parameters(['users' => 'user']);
+        });
     });
 });
 

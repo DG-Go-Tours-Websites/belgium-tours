@@ -58,6 +58,32 @@ if (login && window.PublicKeyCredential) {
     });
 }
 
+// "Use passkey" on Trash, to confirm a permanent delete without typing the password.
+document.querySelectorAll('[data-passkey-confirm]').forEach((form) => {
+    const button = form.querySelector('[data-passkey-button]');
+    const output = form.querySelector('[data-passkey-error]');
+    if (!window.PublicKeyCredential || !button) return; // no button when this admin has no passkey
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        output.textContent = '';
+        try {
+            const options = await post(form.dataset.options, {});
+            options.publicKey.challenge = toBytes(options.publicKey.challenge);
+            const credential = await navigator.credentials.get(options);
+            const values = {
+                id: toText(credential.rawId),
+                clientDataJSON: toText(credential.response.clientDataJSON),
+                authenticatorData: toText(credential.response.authenticatorData),
+                signature: toText(credential.response.signature),
+            };
+            Object.entries(values).forEach(([name, value]) => (form.elements[name].value = value));
+            form.submit();
+        } catch (error) {
+            output.textContent = message(error);
+        }
+    });
+});
+
 const register = document.querySelector('[data-passkey-register]');
 if (register) {
     const output = register.querySelector('[data-passkey-error]');

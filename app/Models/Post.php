@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 
 /** A Journal (blog) article. Shown on the home page, /journal and /journal/{slug}. */
 class Post extends Model
 {
+    use Trashable;
+
     protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'image', 'image_alt', 'read_minutes', 'published_at', 'is_placeholder', 'active'];
 
     protected function casts(): array

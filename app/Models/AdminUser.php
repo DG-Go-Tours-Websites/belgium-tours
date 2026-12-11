@@ -8,7 +8,16 @@ use Illuminate\Support\Str;
 
 class AdminUser extends Authenticatable
 {
-    protected $fillable = ['name', 'email', 'password'];
+    protected $fillable = ['name', 'email', 'password', 'role'];
+
+    public const ROLES = ['admin' => 'Admin', 'editor' => 'Editor'];
+
+    protected $attributes = ['role' => 'admin'];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
 
 class Faq extends Model
 {
+    use Trashable;
+
     protected $fillable = ['question', 'answer', 'sort', 'active'];
 
     protected function casts(): array

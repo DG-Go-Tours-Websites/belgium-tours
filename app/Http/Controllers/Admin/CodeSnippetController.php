@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\CodeSnippet;
 use App\Models\TourType;
 use Illuminate\Http\Request;
@@ -30,7 +31,8 @@ class CodeSnippetController extends Controller
 
     public function store(Request $request)
     {
-        CodeSnippet::create($this->validated($request));
+        $data = $this->validated($request);
+        app(History::class)->track('snippet', null, fn () => CodeSnippet::create($data));
 
         return redirect()->route('admin.snippets.index')->with('status', 'Code snippet added.');
     }
@@ -42,28 +44,29 @@ class CodeSnippetController extends Controller
 
     public function update(Request $request, CodeSnippet $snippet)
     {
-        $snippet->update($this->validated($request));
+        $data = $this->validated($request);
+        app(History::class)->track('snippet', $snippet, fn () => $snippet->update($data));
 
         return redirect()->route('admin.snippets.index')->with('status', 'Code snippet saved.');
     }
 
     public function toggle(CodeSnippet $snippet)
     {
-        $snippet->update(['is_active' => ! $snippet->is_active]);
+        app(History::class)->track('snippet', $snippet, fn () => $snippet->update(['is_active' => ! $snippet->is_active]));
 
         return back()->with('status', '"'.$snippet->name.'" is now '.($snippet->is_active ? 'on.' : 'off.'));
     }
 
     public function destroy(CodeSnippet $snippet)
     {
-        $snippet->delete();
+        app(History::class)->track('snippet', $snippet, fn () => $snippet->trash(), 'deleted');
 
-        return redirect()->route('admin.snippets.index')->with('status', 'Code snippet deleted.');
+        return redirect()->route('admin.snippets.index')->with('status', 'Code snippet moved to Trash.');
     }
 
-    private function validated(Request $request): array
+    public static function rules(): array
     {
-        $data = $request->validate([
+        return [
             'name' => ['required', 'string', 'max:120'],
             'type' => ['required', Rule::in(array_keys(CodeSnippet::TYPES))],
             'placement' => ['required', Rule::in(array_keys(CodeSnippet::PLACEMENTS))],
@@ -73,9 +76,12 @@ class CodeSnippetController extends Controller
             'pages_pick.*' => ['string', 'max:300'],
             'pages_extra' => ['nullable', 'string', 'max:5000'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:100000'],
-        ], [
-            'code.required' => 'Paste the code to add.',
-        ]);
+        ];
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate(self::rules(), ['code.required' => 'Paste the code to add.']);
 
         $pages = collect((array) ($data['pages_pick'] ?? []))
             ->merge(preg_split('/[\r\n,]+/', (string) ($data['pages_extra'] ?? '')))

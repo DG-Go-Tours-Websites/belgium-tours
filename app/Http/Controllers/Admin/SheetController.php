@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Jobs\SyncEnquiryToSheet;
 use App\Models\Enquiry;
 use App\Models\Setting;
@@ -51,6 +52,13 @@ class SheetController extends Controller
             'secret.regex' => 'The secret key can only contain letters, numbers, dashes and underscores.',
         ]);
 
+        app(History::class)->track('settings', 'sheets', fn () => $this->persist($request, $data));
+
+        return back()->with('status', 'Google Sheets settings saved.');
+    }
+
+    private function persist(Request $request, array $data): void
+    {
         if ($request->boolean('url_remove')) {
             Setting::put('sheet_webhook_url', null);
         } elseif (filled($data['webhook_url'] ?? null)) {
@@ -62,8 +70,6 @@ class SheetController extends Controller
         // A blank box keeps what is saved.
 
         Setting::put('sheet_enabled', $request->boolean('send') ? '1' : '0');
-
-        return back()->with('status', 'Google Sheets settings saved.');
     }
 
     public function test(SheetClient $sheet)

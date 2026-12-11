@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\Setting;
 use App\Services\GhlClient;
 use App\Services\ImageService;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 class SettingController extends Controller
 {
     /** Plain text settings saved as-is. */
-    private const TEXT = [
+    public const TEXT = [
         'brand_name', 'legal_company_name', 'tagline', 'phone', 'email', 'address', 'notification_emails',
         'social_facebook', 'social_instagram', 'gtm_id',
         'footer_text', 'quote_discount_text', 'default_meta_description',
@@ -30,7 +31,16 @@ class SettingController extends Controller
 
     public function update(Request $request, ImageService $images)
     {
-        $data = $request->validate([
+        $data = $request->validate(self::rules(), ['gtm_id.regex' => 'The Tag Manager ID looks like GTM-XXXXXXX.']);
+
+        app(History::class)->track('settings', 'general', fn () => $this->persist($request, $data, $images));
+
+        return back()->with('status', 'Settings saved.');
+    }
+
+    public static function rules(): array
+    {
+        return [
             'brand_name' => ['required', 'string', 'max:120'],
             'legal_company_name' => ['required', 'string', 'max:160'],
             'tagline' => ['nullable', 'string', 'max:200'],
@@ -53,8 +63,11 @@ class SettingController extends Controller
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimes:png,ico', 'max:512'],
             'default_social_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
-        ], ['gtm_id.regex' => 'The Tag Manager ID looks like GTM-XXXXXXX.']);
+        ];
+    }
 
+    private function persist(Request $request, array $data, ImageService $images): void
+    {
         foreach (self::TEXT as $key) {
             Setting::put($key, $data[$key] ?? null);
         }
@@ -71,7 +84,5 @@ class SettingController extends Controller
         if ($request->hasFile('default_social_image')) {
             Setting::put('default_social_image', $images->store($request->file('default_social_image'))->path.'-1600.webp');
         }
-
-        return back()->with('status', 'Settings saved.');
     }
 }

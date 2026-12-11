@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Services\Security\Passkeys;
 use App\Support\Totp;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -55,10 +56,13 @@ class AccountController extends Controller
         }
 
         $user = $request->user();
-        $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => now(), 'two_factor_last_step' => $step]);
-        // "Remember me" cookies made before two-factor was on must not skip it.
-        $user->setRememberToken(\Illuminate\Support\Str::random(60));
-        $codes = $user->newRecoveryCodes();
+        $codes = app(History::class)->track('admin_user', $user, function () use ($user, $secret, $step) {
+            $user->forceFill(['two_factor_secret' => $secret, 'two_factor_confirmed_at' => now(), 'two_factor_last_step' => $step]);
+            // "Remember me" cookies made before two-factor was on must not skip it.
+            $user->setRememberToken(\Illuminate\Support\Str::random(60));
+
+            return $user->newRecoveryCodes();
+        });
         $request->session()->forget(self::SETUP);
 
         return redirect()->route('admin.account.show')->with('status', 'Two-factor sign-in is on.')->with('recovery_codes', $codes);
@@ -69,14 +73,17 @@ class AccountController extends Controller
         $this->confirmPassword($request);
         abort_unless($request->user()->hasTwoFactor(), 409);
 
+        $user = $request->user();
+
         return redirect()->route('admin.account.show')->with('status', 'New recovery codes made. The old ones no longer work.')
-            ->with('recovery_codes', $request->user()->newRecoveryCodes());
+            ->with('recovery_codes', app(History::class)->track('admin_user', $user, fn () => $user->newRecoveryCodes()));
     }
 
     public function disableTwoFactor(Request $request)
     {
         $this->confirmPassword($request);
-        $request->user()->clearTwoFactor();
+        $user = $request->user();
+        app(History::class)->track('admin_user', $user, fn () => $user->clearTwoFactor());
 
         return redirect()->route('admin.account.show')->with('status', 'Two-factor sign-in is off.');
     }
@@ -97,7 +104,7 @@ class AccountController extends Controller
         ]);
 
         try {
-            $passkeys->register($request, $request->user(), $data['name'], $data['clientDataJSON'], $data['attestationObject']);
+            app(History::class)->track('admin_user', $request->user(), fn () => $passkeys->register($request, $request->user(), $data['name'], $data['clientDataJSON'], $data['attestationObject']));
         } catch (\Throwable $e) {
             report($e);
 
@@ -111,7 +118,9 @@ class AccountController extends Controller
     public function destroyPasskey(Request $request, int $passkey)
     {
         $this->confirmPassword($request);
-        $request->user()->passkeys()->findOrFail($passkey)->delete();
+        $user = $request->user();
+        $key = $user->passkeys()->findOrFail($passkey);
+        app(History::class)->track('admin_user', $user, fn () => $key->delete());
 
         return redirect()->route('admin.account.show')->with('status', 'Passkey removed.');
     }

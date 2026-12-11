@@ -114,6 +114,7 @@ class AuthController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
         $this->guard->succeeded((string) $request->ip(), $user->email);
+        app(\App\Services\History\History::class)->login($user);
 
         return route('admin.dashboard');
     }

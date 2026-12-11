@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
 use App\Models\Media;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
@@ -23,16 +24,16 @@ class MediaController extends Controller
         ], ['alt.required' => 'Please describe the photo (alt text). It helps accessibility and search.']);
 
         foreach ($request->file('files') as $file) {
-            $images->store($file, $request->input('alt'));
+            app(History::class)->track('media', null, fn () => $images->store($file, $request->input('alt')));
         }
 
         return back()->with('status', count($request->file('files')).' photo(s) uploaded and optimised.');
     }
 
-    public function destroy(Media $media, ImageService $images)
+    public function destroy(Media $media)
     {
-        $images->delete($media);
+        app(History::class)->track('media', $media, fn () => $media->trash(), 'deleted');
 
-        return back()->with('status', 'Photo deleted. Anything still using it will show a gap, so check your packages.');
+        return back()->with('status', 'Photo moved to Trash. Pages already using it keep showing it.');
     }
 }

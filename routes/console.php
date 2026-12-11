@@ -18,7 +18,7 @@ Artisan::command('admin:security {action : status, reset-login, unblock, disable
             $this->line("Blocked: {$block->ip} until {$block->blocked_until}");
         }
     } elseif ($action === 'reset-login') {
-        \App\Models\Setting::put('sec_login_path', null);
+        app(\App\Services\History\History::class)->track('settings', 'security', fn () => \App\Models\Setting::put('sec_login_path', null));
         $this->info('The login page is back at '.\App\Support\SecuritySettings::loginUrl());
     } elseif ($action === 'unblock' && $value) {
         $value === 'all'
@@ -26,11 +26,13 @@ Artisan::command('admin:security {action : status, reset-login, unblock, disable
             : $guard->unblock($value);
         $this->info('Unblocked.');
     } elseif ($action === 'disable-2fa' && $value && ($user = \App\Models\AdminUser::where('email', $value)->first())) {
-        $user->clearTwoFactor();
-        $user->passkeys()->delete();
+        app(\App\Services\History\History::class)->track('admin_user', $user, function () use ($user) {
+            $user->clearTwoFactor();
+            $user->passkeys()->delete();
+        });
         $this->info("Two-factor and passkeys removed for {$user->email}.");
     } elseif ($action === 'optional-2fa') {
-        \App\Models\Setting::put('sec_require_2fa', '0');
+        app(\App\Services\History\History::class)->track('settings', 'security', fn () => \App\Models\Setting::put('sec_require_2fa', '0'));
         $this->info('Two-factor is now optional.');
     } else {
         $this->error('Use: status | reset-login | unblock <ip|all> | disable-2fa <email> | optional-2fa');
@@ -40,3 +42,11 @@ Artisan::command('admin:security {action : status, reset-login, unblock, disable
 
     return 0;
 })->purpose('Recover access to the admin sign-in');
+
+// Trash is emptied of anything older than 60 days. Needs the scheduler cron (docs/reference/DEPLOYMENT.md).
+Artisan::command('history:purge-trash', function () {
+    $count = app(\App\Services\History\Trash::class)->purgeExpired();
+    $this->info("Permanently deleted $count item(s) that were in Trash for more than ".\App\Services\History\Trash::KEEP_DAYS.' days.');
+})->purpose('Permanently delete items that have been in Trash for more than 60 days');
+
+\Illuminate\Support\Facades\Schedule::command('history:purge-trash')->dailyAt('03:15');

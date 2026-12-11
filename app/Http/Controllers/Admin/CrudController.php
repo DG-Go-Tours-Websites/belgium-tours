@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\History\History;
+use App\Services\History\ModelResource;
 use App\Services\ImageService;
 use App\Support\Html;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +26,32 @@ abstract class CrudController extends Controller
     abstract protected function config(): array;
 
     abstract protected function rules(?Model $record): array;
+
+    /** Used by the history to restore through the same field list and rules as a normal save. */
+    public function modelClass(): string
+    {
+        return $this->model;
+    }
+
+    public function screenConfig(): array
+    {
+        return $this->config();
+    }
+
+    public function screenRules(?Model $record): array
+    {
+        return $this->rules($record);
+    }
+
+    private function historyType(): string
+    {
+        foreach (History::resources() as $type => $resource) {
+            if (($resource->model ?? null) === $this->model) {
+                return $type;
+            }
+        }
+        throw new \LogicException('No history resource for '.$this->model);
+    }
 
     protected function orderBy(): string
     {
@@ -57,8 +85,12 @@ abstract class CrudController extends Controller
 
     public function store(Request $request, ImageService $images)
     {
-        $record = new $this->model;
-        $this->save($request, $record, $images);
+        app(History::class)->track($this->historyType(), null, function () use ($request, $images) {
+            $record = new $this->model;
+            $this->save($request, $record, $images);
+
+            return $record;
+        });
 
         return redirect()->route($this->routeBase.'.index')->with('status', $this->config()['singular'].' added.');
     }
@@ -73,16 +105,17 @@ abstract class CrudController extends Controller
     public function update(Request $request, ImageService $images)
     {
         $record = $this->resolveRecord($request);
-        $this->save($request, $record, $images);
+        app(History::class)->track($this->historyType(), $record, fn () => $this->save($request, $record, $images));
 
         return redirect()->route($this->routeBase.'.index')->with('status', $this->config()['singular'].' saved.');
     }
 
     public function destroy(Request $request)
     {
-        $this->resolveRecord($request)->delete();
+        $record = $this->resolveRecord($request);
+        app(History::class)->track($this->historyType(), $record, fn () => $record->trash(), 'deleted');
 
-        return redirect()->route($this->routeBase.'.index')->with('status', $this->config()['singular'].' deleted.');
+        return redirect()->route($this->routeBase.'.index')->with('status', $this->config()['singular'].' moved to Trash.');
     }
 
     /** The route has exactly one model parameter; load it by id. */
@@ -131,7 +164,7 @@ abstract class CrudController extends Controller
         // Many-to-many link lists ("Tours"): replaced by exactly what is ticked, but only when the list was on the submitted form.
         foreach ($this->config()['fields'] as $f) {
             if ($f['type'] === 'relation' && $request->boolean($f['name'].'_present')) {
-                $record->{$f['relation']}()->sync(array_map('intval', (array) $request->input($f['name'], [])));
+                $record->{$f['relation']}()->sync(ModelResource::keepTrashedLinks($record->{$f['relation']}(), (array) $request->input($f['name'], [])));
             }
         }
     }
