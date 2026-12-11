@@ -23,6 +23,7 @@
     'heroTitle' => $destination->hero_title ?: 'Explore '.$destination->name,
     'heroOneLine' => true,
     'heroOneLineEverywhere' => true,
+    'heroAccents' => true,
     'heroText' => $destination->description,
     'heroImage' => $destination->image,
     'heroAlt' => $destination->image_alt ?: $destination->name,

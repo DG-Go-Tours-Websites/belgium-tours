@@ -21,7 +21,7 @@ class ExperienceController extends CrudController
             'fields' => [
                 ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true],
                 ['name' => 'slug', 'label' => 'URL name', 'type' => 'text', 'help' => 'Leave blank to create it from the name.'],
-                ['name' => 'hero_title', 'label' => 'Hero section title', 'type' => 'text', 'help' => 'The headline in the photo banner, shown on one line, so keep it short. Blank uses \'Explore \' and the name.'],
+                ['name' => 'hero_title', 'label' => 'Headline (put *asterisks* round the accent words)', 'type' => 'text', 'help' => 'The headline in the photo banner, shown on one line, so keep it short. Blank uses \'Explore \' and the name.'],
                 ['name' => 'description', 'label' => 'Short description', 'type' => 'textarea', 'help' => 'One or two sentences. Shown in the menu, on the cards and under the headline of the destination page.'],
                 ['name' => 'intro', 'label' => 'Intro section content', 'type' => 'textarea', 'help' => 'The text beside the photo, directly under the hero. Leave an empty line between paragraphs. Leave it all blank to hide the section. No prices or facts you have not confirmed.'],
                 ['name' => 'checklist', 'label' => 'Checklist', 'type' => 'list', 'help' => 'Ticked points under the intro text. Press Enter to add the next one. No prices or promises you have not confirmed.'],

@@ -23,6 +23,7 @@
     'heroTitle' => $style->hero_title ?: $style->name,
     'heroOneLine' => true,
     'heroOneLineEverywhere' => true,
+    'heroAccents' => true,
     'heroText' => $style->description,
     'heroImage' => $style->image,
     'heroAlt' => $style->image_alt ?: $style->name,

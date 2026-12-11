@@ -14,6 +14,19 @@ class DestinationAndStylePagesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_starred_words_in_a_headline_get_the_accent_style(): void
+    {
+        $this->seed();
+        \App\Models\Experience::where('slug', 'bruges')->update(['hero_title' => 'Explore *Bruges* and <b>more</b>']);
+        \App\Models\TravelStyle::where('slug', 'food-chocolate')->update(['hero_title' => '*Food* worth *the trip*']);
+
+        $this->get('/destinations/bruges')->assertOk()->assertSee('Explore <em class="heading-accent">Bruges</em> and ', false)->assertDontSee('<B>more', false);
+        $this->get('/travel-styles/food-chocolate')->assertOk()
+            ->assertSee('<em class="heading-accent">Food</em> Worth <em class="heading-accent">the Trip</em>', false);
+        // the Destinations page headline is split over two lines; the accent survives the split
+        $this->get('/destinations')->assertOk()->assertSee('<em class="heading-accent">Slowing Down</em>', false);
+    }
+
     public function test_hero_title_and_intro_section_come_from_the_admin(): void
     {
         $this->seed();
@@ -23,7 +36,7 @@ class DestinationAndStylePagesTest extends TestCase
         $this->actingAs(\App\Models\AdminUser::firstOrFail());
         foreach (['experiences' => [\App\Models\Experience::class, '/destinations/'], 'travel-styles' => [\App\Models\TravelStyle::class, '/travel-styles/']] as $screen => [$model, $path]) {
             $item = $model::firstOrFail();
-            $this->get("/admin/$screen/{$item->id}/edit")->assertOk()->assertSee('Hero section title')->assertSee('Intro section content')->assertSee('Intro section image');
+            $this->get("/admin/$screen/{$item->id}/edit")->assertOk()->assertSee('Headline (put *asterisks* round the accent words)')->assertSee('Intro section content')->assertSee('Intro section image');
             $this->put("/admin/$screen/{$item->id}", [
                 'name' => $item->name, 'active' => 1, 'hero_title' => 'Zebra headline',
                 'intro' => "First paragraph here.\n\nSecond <b>paragraph</b>.", 'intro_image_alt' => 'My photo words',
