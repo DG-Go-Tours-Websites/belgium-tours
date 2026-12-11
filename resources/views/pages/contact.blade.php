@@ -38,12 +38,12 @@
 
             <ul class="mt-6 space-y-3">
                 @foreach($details as [$icon, $label, $value, $href])
-                    <li class="flex items-center gap-4 bg-white p-4 shadow-card">
-                        <span class="grid size-12 shrink-0 place-items-center bg-amber/20 text-amber-ink" aria-hidden="true">@icon($icon, 'size-6')</span>
+                    <li class="flex items-center gap-3 bg-white p-3 shadow-card sm:gap-4 sm:p-4">
+                        <span class="grid size-10 shrink-0 place-items-center sm:size-12 bg-amber/20 text-amber-ink" aria-hidden="true">@icon($icon, 'size-6')</span>
                         <div class="min-w-0">
                             <span class="block text-xs font-semibold uppercase tracking-[0.18em] text-slate">{{ $label }}</span>
                             @if($href)
-                                <a href="{{ $href }}" class="inline-flex min-h-8 items-center break-all text-lg font-semibold text-ink hover:text-amber-ink">{{ $value }}</a>
+                                <a href="{{ $href }}" class="inline-block min-h-8 py-0.5 text-[0.95rem] font-semibold text-ink [overflow-wrap:anywhere] hover:text-amber-ink sm:text-lg lg:text-base xl:text-lg">{!! str_replace('@', '@<wbr>', e($value)) !!}</a>
                             @else
                                 <span class="block text-lg font-semibold leading-snug">{{ $value }}</span>
                             @endif
