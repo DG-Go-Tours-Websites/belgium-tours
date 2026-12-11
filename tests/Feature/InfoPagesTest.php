@@ -62,7 +62,7 @@ class InfoPagesTest extends TestCase
     {
         $html = $this->get('/about')->assertOk()->getContent();
 
-        $ids = ['why-title', 'way-title', 'wcu-title', 't-title', 'blog-title'];
+        $ids = ['why-title', 'apart-title', 'ht-wcu', 'ht-quotes', 'blog-title'];
         $last = 0;
         foreach ($ids as $id) {
             $pos = strpos($html, 'aria-labelledby="'.$id.'"');
@@ -71,7 +71,7 @@ class InfoPagesTest extends TestCase
             $last = $pos;
         }
         $text = strip_tags($html);
-        foreach (['Every Journey, Personally Crafted.', 'Travel Your Way', 'Quietly Exceptional Service.', 'What Travelers Say', 'Stories from the Lowlands.'] as $heading) {
+        foreach (['Every Journey, Personally Crafted.', 'What Sets Us Apart', 'Quietly Exceptional Service.', 'What Travelers Say', 'Stories from the Lowlands.'] as $heading) {
             $this->assertStringContainsString($heading, $text);
         }
         $this->assertStringNotContainsString('photo-credits', $html, 'the photo credits link and section were removed');

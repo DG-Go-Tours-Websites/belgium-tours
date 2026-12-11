@@ -1,5 +1,7 @@
-{{-- "Tailor-made in Belgium": two photos, heading, three points and the CTA. Shared by the home page and About Us. Uses the $c content closure (Admin > Pages > Home). --}}
+{{-- "Tailor-made in Belgium": two photos, heading, three points and the CTA. Shared by the home page and About Us. Uses the $c content closure (Admin > Pages > Home).
+     Optional: square (About Us: square photos without shadow, square button). --}}
 @php
+    $square = $square ?? false;
     // Two-colour heading: the last word (or the *starred* part) is the italic accent.
     $why = trim($c('why_heading') ?: 'Every journey, personally crafted.');
     $whyPhotos = [
@@ -12,7 +14,7 @@
         {{-- Photos fill the full height of the text column, so both sides stay balanced --}}
         <div class="grid h-80 grid-cols-2 gap-3 sm:h-96 sm:gap-4 lg:h-auto lg:min-h-[30rem]">
             @foreach($whyPhotos as [$base, $alt, $ratio])
-                <div class="relative overflow-hidden rounded-3xl shadow-card">
+                <div class="relative overflow-hidden {{ $square ? '' : 'rounded-3xl shadow-card' }}">
                     <x-photo :base="$base" :alt="$alt" :widths="[480, 800, 1280, 1600, 2400]" sizes="(min-width:1024px) 1000px, (min-width:640px) 640px, 400px" fetchpriority="low" :ratio="$ratio" class="absolute inset-0 size-full" />
                 </div>
             @endforeach
@@ -38,7 +40,7 @@
             </ul>
 
             <div class="mt-8">
-                <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
+                <x-button :square="$square" variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
             </div>
         </div>
     </div>

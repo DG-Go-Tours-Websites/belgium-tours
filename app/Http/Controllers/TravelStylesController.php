@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Page;
 use App\Models\QuizStep;
 use App\Models\TravelStyle;
 
@@ -11,6 +12,7 @@ class TravelStylesController extends Controller
     public function index()
     {
         return view('pages.travel-styles', [
+            'page' => Page::bySlug('travel-styles') ?? new Page(['title' => 'Travel Styles', 'content' => []]),
             'styles' => TravelStyle::active()->withCount(['packages' => fn ($q) => $q->where('is_published', true)])->get(),
             'quizSteps' => QuizStep::forQuiz(),
             'quizPreset' => [],

@@ -1,7 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Travel Styles: ways to see Belgium | '.$site->brand)
-@section('description', 'Medieval cities, art and architecture, food and chocolate, beer and abbeys, history and the countryside: pick a travel style and see the Belgium trips built around it.')
+@section('title', $page->seo_title ?: 'Travel Styles: ways to see Belgium | '.$site->brand)
+@section('description', $page->meta_description ?: 'Medieval cities, art and architecture, food and chocolate, beer and abbeys, history and the countryside: pick a travel style and see the Belgium trips built around it.')
+@if($page->noindex)@section('noindex', '1')@endif
 @section('hero', '1')
 @section('footer_flush', '1')
 
@@ -27,15 +28,17 @@
 {{-- Same tile grid as the Destinations page (see pages/destinations.blade.php) --}}
 <section class="bg-white py-[90px]" aria-labelledby="all-styles-title">
     <div class="container-wide">
-        <h2 id="all-styles-title" class="sr-only">All Our Travel Styles</h2>
+        {{-- Headline: Admin > Pages > Travel Styles --}}
+        <h2 id="all-styles-title" class="mb-10 text-center font-serif text-heading">@heading($page->block('cards_heading', 'Find Your *Travel Style*'))</h2>
 
         @if($styles->isEmpty())
             <p class="bg-paper p-6 shadow-card">Travel styles are coming soon. <a href="{{ route('packages.index') }}" class="font-semibold underline">Browse all packages</a> in the meantime.</p>
         @else
-            <ul class="grid gap-[2px] bg-white sm:grid-cols-2 lg:grid-cols-3">
+            {{-- Phones: a swipe carousel with part of the next card showing on the right; from sm up the grid --}}
+            <ul class="relative grid gap-[2px] bg-white max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($styles as $s)
-                    <li class="flex">
-                        <article class="group relative isolate flex aspect-[16/15] w-full flex-col justify-end overflow-hidden bg-ink text-white">
+                    <li class="flex max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start">
+                        <article class="group relative isolate flex aspect-[16/15] max-sm:aspect-[4/5] w-full flex-col justify-end overflow-hidden bg-ink text-white">
                             @if($s->image)
                                 <x-photo :base="$s->image" :alt="$s->image_alt ?: $s->name" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
                                          class="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105" style="object-position: {{ $s->image_focus ?: '50% 50%' }}" />

@@ -146,7 +146,7 @@ class DestinationAndStylePagesTest extends TestCase
             $this->assertStringContainsString('aria-label="Other travel styles"', $html);
         }
         $this->get('/travel-styles/nope')->assertNotFound();
-        $this->get('/travel-styles')->assertOk()->assertSee('All Our', false)->assertSee('Travel Styles');
+        $this->get('/travel-styles')->assertOk()->assertSee('Find Your <em class="heading-accent">Travel Style</em>', false)->assertSee('Travel Styles');
     }
 
     public function test_starter_styles_are_linked_to_real_trips_and_destinations_have_an_intro(): void

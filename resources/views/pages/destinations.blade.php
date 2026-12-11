@@ -31,15 +31,17 @@
      small uppercase line, name, hairline, short line, "Discover" link. The whole tile is one link. --}}
 <section class="bg-white py-[90px]" aria-labelledby="all-dest-title">
     <div class="container-wide">
-        <h2 id="all-dest-title" class="sr-only">All our destinations</h2>
+        {{-- Headline: Admin > Pages > Destinations --}}
+        <h2 id="all-dest-title" class="mb-10 text-center font-serif text-heading">@heading($page->block('cards_heading', 'Explore Our *Destinations*'))</h2>
 
         @if($experiences->isEmpty())
             <p class="bg-paper p-6 shadow-card">Destinations are coming soon. <a href="{{ route('packages.index') }}" class="font-semibold underline">Browse all packages</a> in the meantime.</p>
         @else
-            <ul class="grid gap-[2px] bg-white sm:grid-cols-2 lg:grid-cols-3">
+            {{-- Phones: a swipe carousel with part of the next card showing on the right; from sm up the grid --}}
+            <ul class="relative grid gap-[2px] bg-white max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($experiences as $e)
-                    <li class="flex">
-                        <article class="group relative isolate flex aspect-[16/15] w-full flex-col justify-end overflow-hidden bg-ink text-white">
+                    <li class="flex max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start">
+                        <article class="group relative isolate flex aspect-[16/15] max-sm:aspect-[4/5] w-full flex-col justify-end overflow-hidden bg-ink text-white">
                             @if($e->image)
                                 <x-photo :base="$e->image" :alt="$e->image_alt ?: $e->name" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
                                          class="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105" style="object-position: {{ $e->image_focus ?: '50% 50%' }}" />

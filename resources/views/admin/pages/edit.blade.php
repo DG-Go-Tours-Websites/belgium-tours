@@ -8,7 +8,7 @@
     <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
         <h2 class="text-xl">Page</h2>
         <x-admin.input name="title" label="Page heading" :value="$page->title" :required="true" />
-        @if($page->slug !== 'home')<x-admin.rich name="body" label="Content" :value="$page->body" />@endif
+        @if(! in_array($page->slug, ['home', 'tours', 'travel-styles'], true))<x-admin.rich name="body" label="Content" :value="$page->body" />@endif
         @if($page->slug === 'terms' || $page->slug === 'privacy')<p class="rounded-lg bg-amber/30 p-3 text-sm">Type [Company Name] anywhere and it becomes your legal company name. If you change the legal wording, also bump the terms version in config/gotour.php so new enquiries record which version they agreed to.</p>@endif
     </section>
 
@@ -25,6 +25,25 @@
                 <x-admin.input name="content[hero_image_alt]" label="Describe the photo (alt text, required with a new photo)" :value="$page->block('hero_image_alt')" />
                 <p class="text-xs text-slate">Wide photos work best. Free-licence or your own photos only.</p>
             </div>
+        </section>
+    @endif
+
+    @if(in_array($page->slug, ['tours', 'destinations', 'travel-styles'], true))
+        <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
+            <h2 class="text-xl">Section with the cards</h2>
+            <x-admin.input name="content[cards_heading]" label="Headline (put *asterisks* round the accent words)" :value="$page->block('cards_heading')" />
+        </section>
+    @endif
+
+    @if($page->slug === 'about')
+        <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
+            <h2 class="text-xl">What Sets Us Apart (four points)</h2>
+            <x-admin.input name="content[apart_eyebrow]" label="Small label above the headline (optional)" :value="$page->block('apart_eyebrow')" />
+            <x-admin.textarea name="content[apart_sub]" label="Intro text under the headline (optional)" :value="$page->block('apart_sub')" :rows="2" />
+            @foreach(\App\Support\AboutApart::DEFAULTS as $key => $default)
+                @if(str_ends_with($key, '_text'))<x-admin.textarea :name="'content['.$key.']'" :label="'Point '.substr($key, 6, 1).': text'" :value="$page->block($key, $default)" :rows="2" />
+                @else<x-admin.input :name="'content['.$key.']'" :label="$key === 'apart_heading' ? 'Headline (put *asterisks* round the accent words)' : 'Point '.substr($key, 6, 1).': title'" :value="$page->block($key, $default)" />@endif
+            @endforeach
         </section>
     @endif
 

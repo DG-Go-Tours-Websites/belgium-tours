@@ -1,6 +1,6 @@
-{{-- Home "Journal" section: heading + "All articles" link, hairline, three post cards. Uses $c and $posts. --}}
+{{-- Home "Journal" section: heading + "All articles" link, hairline, three post cards, all square corners. Uses $c and $posts. --}}
 @if($posts->isNotEmpty())
-    <section class="bg-cream py-16 sm:py-24" aria-labelledby="blog-title">
+    <section class="bg-cream py-16 sm:py-24 [&_*]:!rounded-none" aria-labelledby="blog-title">
         <div class="container-page">
             <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-ink/15 pb-8">
                 <div>

@@ -18,17 +18,13 @@
 @php $c = fn ($k) => $home->block($k); @endphp
 
 {{-- The same sections as on the home page, with the home page wording --}}
-@include('partials.tailor-made')
+@include('partials.tailor-made', ['square' => true])
 
-@include('partials.travel-your-way', [
-    'tourTypes' => $tourTypes,
-    'eyebrow' => $c('way_eyebrow') ?: 'Pick your pace',
-    'heading' => $c('way_heading') ?: 'Travel *Your Way*',
-])
+@include('partials.sets-apart')
 
-@include('partials.why-choose-us')
+@include('partials.home-why-choose')
 
-@include('partials.testimonials')
+@include('partials.page-testimonials')
 
 @include('partials.blog-section')
 @endsection

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Package;
+use App\Models\Page;
 use App\Models\QuizStep;
 use App\Models\TourType;
 
@@ -19,6 +20,7 @@ class TourTypeController extends Controller
     public function index()
     {
         return view('pages.tour-types', [
+            'page' => Page::bySlug('tours') ?? new Page(['title' => 'Tour Types', 'content' => []]),
             'types' => TourType::active()->withCount(['packages' => fn ($q) => $q->where('is_published', true)])->get(),
             'quizSteps' => QuizStep::forQuiz(),
             'quizPreset' => [],
