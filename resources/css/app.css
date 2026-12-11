@@ -270,29 +270,21 @@
     padding: 1.25rem var(--pkg-pad) 0;
 }
 .pkg-card__meta {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.25rem 0.7rem;
-    overflow: hidden;
     font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    line-height: 1.4;
+    line-height: 1.6;
     color: var(--color-ref-text);
 }
-.pkg-card__meta span { flex-shrink: 0; white-space: nowrap; }
-/* the route (last item) is the one that shrinks, with an ellipsis, so the meta row is always one line and the cards in a row line up */
-.pkg-card__meta span:last-child { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.pkg-card__meta span + span::before {
-    content: '';
-    display: inline-block;
-    margin-right: 0.7rem;
-    height: 5px;
-    width: 5px;
-    vertical-align: middle;
-    background-color: var(--color-amber);
+/* Text flows like a sentence: days and nights stay whole, a long route wraps onto the next line (never cut off). */
+.pkg-card__meta span { white-space: nowrap; }
+.pkg-card__meta span:last-child { white-space: normal; }
+/* orange square separators, drawn inside the item's own left padding so one is never left alone at the end of a line */
+.pkg-card__meta span + span {
+    margin-left: 0.45rem;
+    padding-left: calc(5px + 0.7rem);
+    background: linear-gradient(var(--color-amber), var(--color-amber)) no-repeat left 0 top 0.45em / 5px 5px;
 }
 .pkg-card__title {
     margin-top: 0.7rem;
