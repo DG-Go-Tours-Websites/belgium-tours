@@ -42,7 +42,7 @@ class ContentResource extends ModelResource
     {
         $labels = [];
         foreach ($this->fields() as $f) {
-            $labels[$f['name']] = preg_replace('/\s*\(.*$/', '', $f['label']);
+            $labels[$f['name']] = $f['history_label'] ?? preg_replace('/\s*\(.*$/', '', $f['label']);
             if ($f['type'] === 'image') {
                 $labels[$f['alt']] = 'Photo description';
             }

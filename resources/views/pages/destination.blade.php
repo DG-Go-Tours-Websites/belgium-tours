@@ -31,7 +31,7 @@
     'crumb' => $destination->name,
 ])
 
-@include('partials.place-intro', ['place' => $destination, 'heading' => 'Discover *'.$destination->name.'*'])
+@include('partials.place-intro', ['place' => $destination, 'heading' => $destination->intro_heading ?: 'Discover *'.$destination->name.'*'])
 
 {{-- TRIPS THAT VISIT IT --}}
 <section class="bg-ivory py-16 sm:py-24" aria-labelledby="dest-trips-title">

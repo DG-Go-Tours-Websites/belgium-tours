@@ -27,6 +27,18 @@ class DestinationAndStylePagesTest extends TestCase
         $this->get('/destinations')->assertOk()->assertSee('<em class="heading-accent">Slowing Down</em>', false);
     }
 
+    public function test_the_intro_headline_comes_from_the_admin(): void
+    {
+        $this->seed();
+        $this->get('/destinations/bruges')->assertSee('Discover <em class="heading-accent">Bruges</em>', false);
+        $this->actingAs(\App\Models\AdminUser::firstOrFail());
+        foreach (['experiences' => [\App\Models\Experience::class, '/destinations/'], 'travel-styles' => [\App\Models\TravelStyle::class, '/travel-styles/']] as $screen => [$model, $path]) {
+            $item = $model::firstOrFail();
+            $this->put("/admin/$screen/{$item->id}", ['name' => $item->name, 'active' => 1, 'intro_heading' => '*Slow* days *by the water*'])->assertSessionHasNoErrors();
+            $this->get($path.$item->slug)->assertSee('<em class="heading-accent">Slow</em> Days <em class="heading-accent">by the Water</em></h2>', false);
+        }
+    }
+
     public function test_hero_title_and_intro_section_come_from_the_admin(): void
     {
         $this->seed();

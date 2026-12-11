@@ -31,7 +31,7 @@
     'crumb' => $style->name,
 ])
 
-@include('partials.place-intro', ['place' => $style, 'heading' => 'Belgium for *'.$style->name.'*'])
+@include('partials.place-intro', ['place' => $style, 'heading' => $style->intro_heading ?: 'Belgium for *'.$style->name.'*'])
 
 {{-- TRIPS OF THIS STYLE --}}
 <section class="bg-ivory py-16 sm:py-24" aria-labelledby="style-trips-title">

@@ -24,8 +24,9 @@ class Heading
     {
         $text = self::titleCase(trim((string) $text));
 
-        if (preg_match('/^(.*?)\*(.+?)\*(.*)$/s', $text, $m)) {
-            return new HtmlString(e($m[1]).'<em class="heading-accent">'.e($m[2]).'</em>'.e($m[3]));
+        $parts = preg_split('/\*(.+?)\*/s', $text, -1, PREG_SPLIT_DELIM_CAPTURE); // odd entries were starred
+        if (count($parts) > 1) {
+            return new HtmlString(implode('', array_map(fn ($part, $i) => $i % 2 ? '<em class="heading-accent">'.e($part).'</em>' : e($part), $parts, array_keys($parts))));
         }
 
         $cut = strrpos($text, ' ');

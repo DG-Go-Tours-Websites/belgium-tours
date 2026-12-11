@@ -21,8 +21,9 @@ class TravelStyleController extends CrudController
             'fields' => [
                 ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true],
                 ['name' => 'slug', 'label' => 'URL name', 'type' => 'text', 'help' => 'Leave blank to create it from the name. The page is /travel-styles/url-name.'],
-                ['name' => 'hero_title', 'label' => 'Headline (put *asterisks* round the accent words)', 'type' => 'text', 'help' => 'The headline in the photo banner, shown on one line, so keep it short. Blank uses the name.'],
+                ['name' => 'hero_title', 'label' => 'Headline (put *asterisks* round the accent words)', 'history_label' => 'Banner headline', 'type' => 'text', 'help' => 'The headline in the photo banner, shown on one line, so keep it short. Blank uses the name.'],
                 ['name' => 'description', 'label' => 'Short line', 'type' => 'textarea', 'help' => 'One sentence. Shown in the menu, on the cards and under the headline.'],
+                ['name' => 'intro_heading', 'label' => 'Headline (put *asterisks* round the accent words)', 'history_label' => 'Intro headline', 'type' => 'text', 'help' => 'The headline of the intro section under the photo banner. Blank uses "Belgium for" and the name.'],
                 ['name' => 'intro', 'label' => 'Intro section content', 'type' => 'textarea', 'help' => 'The text beside the photo, directly under the hero. Leave an empty line between paragraphs. Leave it all blank to hide the section. No prices or facts you have not confirmed.'],
                 ['name' => 'checklist', 'label' => 'Checklist', 'type' => 'list', 'help' => 'Ticked points under the intro text. Press Enter to add the next one. No prices or promises you have not confirmed.'],
                 ['name' => 'intro_image', 'label' => 'Intro section image', 'type' => 'image', 'alt' => 'intro_image_alt', 'help' => 'Shown on the left of the intro section.'],
@@ -45,6 +46,7 @@ class TravelStyleController extends CrudController
             'slug' => ['nullable', 'alpha_dash', 'max:120', Rule::unique('travel_styles', 'slug')->ignore($record?->id)],
             'description' => ['nullable', 'string', 'max:300'],
             'hero_title' => ['nullable', 'string', 'max:80'],
+            'intro_heading' => ['nullable', 'string', 'max:120'],
             'intro' => ['nullable', 'string', 'max:5000'],
             'checklist' => ['nullable', 'array', 'max:20'],
             'checklist.*' => ['nullable', 'string', 'max:200'],
