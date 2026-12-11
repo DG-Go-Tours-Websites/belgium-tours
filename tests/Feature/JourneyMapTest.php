@@ -34,8 +34,8 @@ class JourneyMapTest extends TestCase
         $this->assertStringContainsString('every journey adds a new chapter to your story', $text);
         $start = strpos($html, 'aria-labelledby="journey-title"');
         $section = substr($html, $start, strpos($html, '</section>', $start) - $start);
-        $this->assertMatchesRegularExpression('/<button[^>]*store\.modal\.open\(\)[^>]*>\s*Plan my journey now/', $section, 'the button opens the Get Quote popup');
-        $this->assertStringContainsString('Plan my journey now', $text);
+        $this->assertMatchesRegularExpression('/<button[^>]*store\.modal\.open\(\)[^>]*>\s*Get a Quote/', $section, 'the button opens the Get Quote popup');
+        $this->assertStringContainsString('Get a Quote', $text);
     }
 
     public function test_the_map_has_ten_cities_nine_route_legs_planes_and_five_polaroids_with_three_or_more_photos(): void

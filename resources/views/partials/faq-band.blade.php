@@ -25,7 +25,7 @@
                     <h3 class="mt-5 font-serif text-2xl text-ink sm:text-[1.75rem]">Still have questions?</h3>
                     <p class="mt-3 max-w-sm text-[0.97rem] leading-relaxed text-ink/80">We are here to help with any queries. Reach out and get clear answers directly from our team.</p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <x-button square variant="cta" size="md" icon="arrow-right" @click="$store.modal.open()">Get Quote Now</x-button>
+                        <x-button square variant="cta" size="md" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
                         @if($site->phone)
                             <x-button square variant="dark" size="md" :href="'tel:'.$site->phone_href">@icon('phone', 'size-4') Call us</x-button>
                         @endif

@@ -23,7 +23,7 @@
     $mToggle = '-mr-3 grid size-12 shrink-0 place-items-center text-ink [&[aria-expanded=true]>svg]:rotate-180';
 @endphp
 <header class="{{ $overlay ? 'nav-overlay ' : '' }}sticky top-0 z-40 bg-bar transition-colors duration-200 [&.is-open]:bg-white" :class="open && 'is-open'" x-data="{ open: false, menu: null, wasOpen: null }" @keydown.escape.window="open = false; menu = null" @mouseleave="menu = null" @focusout="if (! $el.contains($event.relatedTarget)) menu = null">
-    {{-- Contact strip: solid charcoal band, phone and email on the left, outlined "Inquire Now" on the right (hidden once scrolled) --}}
+    {{-- Contact strip: solid charcoal band, phone and email on the left, outlined "Get a Quote" on the right (hidden once scrolled) --}}
     <div class="hidden border-b border-ink/10 bg-cream text-ink [.is-scrolled_&]:hidden lg:block">
         <div class="container-wide flex h-12 items-center justify-between gap-6">
             <ul class="flex items-center gap-6 text-sm">
@@ -31,17 +31,17 @@
                 <li><a class="inline-flex items-center gap-2 hover:text-amber" href="tel:{{ $site->phone ? $site->phone_href : '+10000000000' }}">@icon('phone', 'size-4 text-amber') {{ $site->phone ?: '+1 000-000-0000' }}</a></li>
                 <li><a class="inline-flex items-center gap-2 hover:text-amber" href="mailto:{{ $site->email ?: 'info@gobelgiumtrips.com' }}">@icon('mail', 'size-4 text-amber') {{ $site->email ?: 'info@gobelgiumtrips.com' }}</a></li>
             </ul>
-            <button type="button" @click="$store.modal.open()" class="inline-flex min-h-8 items-center border border-ink px-4 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white">Inquire Now</button>
+            <button type="button" @click="$store.modal.open()" class="inline-flex min-h-8 items-center border border-ink px-4 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white">Get a Quote</button>
         </div>
     </div>
 
-    <div class="container-wide flex h-[4.5rem] items-center justify-between gap-3 lg:h-[5.5rem]">
+    <div class="container-wide flex h-[4.5rem] items-center justify-between gap-2 sm:gap-3 lg:h-[5.5rem]">
         <a href="{{ route('home') }}" class="flex items-center" aria-label="{{ $site->brand }} home">
             @if($site->logo)
-                <img src="{{ asset($site->logo) }}" alt="{{ $site->brand }}" class="nav-logo-upload h-10 w-auto lg:h-12" width="160" height="40">
+                <img src="{{ asset($site->logo) }}" alt="{{ $site->brand }}" class="nav-logo-upload h-8 w-auto min-[400px]:h-10 lg:h-12" width="160" height="40">
             @else
-                <img src="{{ asset('images/logo.webp') }}?v={{ @filemtime(public_path('images/logo.webp')) }}" alt="{{ $site->brand }} home" class="logo-default h-11 w-auto sm:h-14 lg:h-[4.25rem]" width="484" height="152">
-                <img src="{{ asset('images/logo-white.webp') }}?v={{ @filemtime(public_path('images/logo-white.webp')) }}" alt="" aria-hidden="true" class="logo-white h-11 w-auto sm:h-14 lg:h-[4.25rem]" width="484" height="152">
+                <img src="{{ asset('images/logo.webp') }}?v={{ @filemtime(public_path('images/logo.webp')) }}" alt="{{ $site->brand }} home" class="logo-default h-8 w-auto min-[360px]:h-9 min-[400px]:h-11 sm:h-14 lg:h-[4.25rem]" width="484" height="152">
+                <img src="{{ asset('images/logo-white.webp') }}?v={{ @filemtime(public_path('images/logo-white.webp')) }}" alt="" aria-hidden="true" class="logo-white h-8 w-auto min-[360px]:h-9 min-[400px]:h-11 sm:h-14 lg:h-[4.25rem]" width="484" height="152">
             @endif
         </a>
         <nav class="ml-auto hidden items-center lg:flex" aria-label="Main">
@@ -88,7 +88,7 @@
                         <div class="border-t border-ink/10 bg-cream">
                             <div class="container-wide flex items-center justify-between gap-4 py-3">
                                 <p class="text-sm text-ink">Not sure which way to travel suits you? Tell us what you like and we will suggest one.</p>
-                                <x-button square variant="cta" size="sm" @click="menu = null; $store.modal.open()">Get a free quote</x-button>
+                                <x-button square variant="cta" size="sm" @click="menu = null; $store.modal.open()">Get a Quote</x-button>
                             </div>
                         </div>
                     </div>
@@ -100,8 +100,8 @@
                  Every card links to its own page. (No <section> elements in here: the menu tests count those.) --}}
             @php
                 $megas = [
-                    ['destinations', 'Destinations', $navDestinations, 'destinations.show', 'destinations.index', 'Explore Belgium', 'Explore Our *Destinations*', 'From historic cities to quiet river valleys: pick a place to see its page and the trips that visit it.', 'View all destinations', 'Plan your journey through Belgium.', 'Get a free quote'],
-                    ['styles', 'Travel Styles', $navStyles, 'travel-styles.show', 'travel-styles.index', 'Travel Styles', 'Find Your *Travel Style*', 'Pick the kind of trip you want and see the journeys built around it.', 'Explore all styles', 'Tailor your journey through Belgium.', 'Plan your trip'],
+                    ['destinations', 'Destinations', $navDestinations, 'destinations.show', 'destinations.index', 'Explore Belgium', 'Explore Our *Destinations*', 'From historic cities to quiet river valleys: pick a place to see its page and the trips that visit it.', 'View all destinations', 'Plan your journey through Belgium.', 'Get a Quote'],
+                    ['styles', 'Travel Styles', $navStyles, 'travel-styles.show', 'travel-styles.index', 'Travel Styles', 'Find Your *Travel Style*', 'Pick the kind of trip you want and see the journeys built around it.', 'Explore all styles', 'Tailor your journey through Belgium.', 'Get a Quote'],
                 ];
             @endphp
             @foreach($megas as [$key, $title, $navItems, $showRoute, $indexRoute, $eyebrow, $heading, $blurb, $viewAll, $stripText, $stripButton])
@@ -180,9 +180,12 @@
             </div>            <a href="{{ route('contact') }}" @mouseenter="menu = null" @focus="menu = null" class="{{ $link }}">Contact Us</a>
         </nav>
 
-        <div class="flex items-center gap-2">
-            <x-button square variant="cta" size="sm" class="max-sm:!hidden lg:hidden [.is-scrolled_&]:lg:inline-flex" @click="$store.modal.open()">Inquire Now</x-button>
-            <button type="button" class="nav-menu-btn grid size-11 place-items-center rounded-full text-ink hover:bg-ink/5 lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="mobile-nav-test" aria-label="Menu">@icon('menu')</button>
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {{-- Phones and tablets: Call and Get a Quote are always visible, without opening the menu --}}
+            <a href="tel:{{ $site->phone ? $site->phone_href : '+10000000000' }}" class="nav-menu-btn grid size-10 place-items-center border border-current text-ink hover:bg-ink/5 min-[400px]:size-11 lg:hidden" aria-label="Call us">@icon('phone', 'size-5')</a>
+            <button type="button" @click="open = false; $store.modal.open()" class="inline-flex min-h-10 items-center whitespace-nowrap bg-cta px-2 text-xs font-semibold text-white transition hover:bg-cta-hover min-[360px]:px-2.5 min-[400px]:min-h-11 min-[400px]:px-3.5 min-[400px]:text-sm lg:hidden">Get a Quote</button>
+            <x-button square variant="cta" size="sm" class="!hidden [.is-scrolled_&]:lg:!inline-flex" @click="$store.modal.open()">Get a Quote</x-button>
+            <button type="button" class="nav-menu-btn grid size-10 place-items-center rounded-full min-[400px]:size-11 text-ink hover:bg-ink/5 lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="mobile-nav-test" aria-label="Menu">@icon('menu')</button>
         </div>
     </div>
 
@@ -252,7 +255,7 @@
 
             <li class="border-b border-ink/10"><a href="{{ route('contact') }}" class="flex min-h-12 items-center text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-ink">Contact Us</a></li>
 
-            <li class="pt-4"><x-button square variant="cta" class="w-full uppercase tracking-[0.12em]" @click="open = false; $store.modal.open()">Get a free quote</x-button></li>
+            <li class="pt-4"><x-button square variant="cta" class="w-full uppercase tracking-[0.12em]" @click="open = false; $store.modal.open()">Get a Quote</x-button></li>
         </ul>
     </nav>
 </header>

@@ -113,7 +113,7 @@ class DestinationAndStylePagesTest extends TestCase
         $html = $this->get('/packages')->assertOk()->getContent();
         foreach (['mega-destinations-test', 'mega-styles-test'] as $id) {
             $start = strpos($html, 'id="'.$id.'"');
-            $menu = substr($html, $start, strpos($html, 'Get a free quote', $start) > 0 && $id === 'mega-destinations-test' ? strpos($html, 'Get a free quote', $start) - $start + 20 : strpos($html, 'Plan your trip', $start) - $start + 20);
+            $menu = substr($html, $start, strpos($html, 'Get a Quote', $start) - $start + 20);
             $this->assertStringContainsString('bg-cta text-white hover:bg-cta-hover', $menu, 'orange #C94B0E, green #30483A on hover');
             $this->assertStringNotContainsString('-scale-x-100', $menu, 'the mirrored sketch behind the button is gone');
         }

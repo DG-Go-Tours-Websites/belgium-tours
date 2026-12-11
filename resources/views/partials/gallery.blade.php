@@ -21,7 +21,7 @@
         <h2 id="gal-title" class="mx-auto mt-5 max-w-3xl text-heading">@heading($c('gal_heading') ?: 'Belgium in *pictures*')</h2>
         <p class="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate">{{ $c('gal_text') }}</p>
         <div class="mt-8">
-            <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">{{ $c('gal_cta') ?: 'Start planning' }}</x-button>
+            <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
         </div>
     </div>
 

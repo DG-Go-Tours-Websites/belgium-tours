@@ -32,7 +32,8 @@
         <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
             <h2 class="text-xl">Home page wording</h2>
             <p class="text-sm text-slate">Each box is one piece of text on the home page. Anything in [square brackets] is a placeholder to confirm. In headings, put *asterisks* around the part that should be the coloured italic accent, for example Three Ways to *Travel* Belgium. With no asterisks the last word is the accent.</p>
-            @foreach($page->content as $key => $val)
+            {{-- The quote button labels are fixed ("Get a Quote"), so their old stored values are not editable --}}
+            @foreach(\Illuminate\Support\Arr::except($page->content, ['why_cta', 'qb_cta', 'steps_cta', 'gal_cta', 'faq_cta', 'journey_cta']) as $key => $val)
                 @if(strlen($val) > 90)<x-admin.textarea :name="'content['.$key.']'" :label="ucfirst(str_replace('_', ' ', $key))" :value="$val" :rows="3" />
                 @else<x-admin.input :name="'content['.$key.']'" :label="ucfirst(str_replace('_', ' ', $key))" :value="$val" />@endif
             @endforeach

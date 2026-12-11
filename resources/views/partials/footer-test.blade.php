@@ -41,14 +41,17 @@
                 <li><a class="inline-block py-1 hover:text-amber" href="{{ route('team') }}">Meet Our Team</a></li>
                 <li><a class="inline-block py-1 hover:text-amber" href="{{ route('testimonials') }}">Testimonials</a></li>
                 <li><a class="inline-block py-1 hover:text-amber" href="{{ route('faqs') }}">FAQs</a></li>
+                {{-- Phones only: the legal links live in this column; from sm up they are in the bottom bar --}}
+                <li class="sm:hidden"><a class="inline-block py-1 hover:text-amber" href="{{ route('terms') }}">Terms and Conditions</a></li>
+                <li class="sm:hidden"><a class="inline-block py-1 hover:text-amber" href="{{ route('privacy') }}">Privacy Policy</a></li>
             </ul>
         </nav>
     </div>
 
     <div class="border-t border-cream/15">
         <div class="container-wide flex flex-col gap-3 py-6 text-[0.95rem] text-cream/85 lg:flex-row lg:items-center lg:justify-between">
-            <p>&copy; {{ date('Y') }} {{ $site->company }}. All rights reserved.</p>
-            <nav aria-label="Legal" class="flex flex-wrap gap-x-6 gap-y-1">
+            <p class="max-sm:text-center">&copy; {{ date('Y') }} {{ $site->company }}. All rights reserved.</p>
+            <nav aria-label="Legal" class="flex flex-wrap gap-x-6 gap-y-1 max-sm:hidden">
                 <a class="underline underline-offset-4 hover:text-amber" href="{{ route('terms') }}">Terms and Conditions</a>
                 <a class="underline underline-offset-4 hover:text-amber" href="{{ route('privacy') }}">Privacy Policy</a>
             </nav>

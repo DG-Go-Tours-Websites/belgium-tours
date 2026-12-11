@@ -38,7 +38,7 @@
             </ul>
 
             <div class="mt-8">
-                <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">{{ $c('why_cta') ?: 'Plan My Journey' }}</x-button>
+                <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
             </div>
         </div>
     </div>

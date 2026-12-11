@@ -48,7 +48,7 @@ class PackagesPageBandsTest extends TestCase
             'Whether you are traveling with friends, family or colleagues, our flexible group payment options make booking your Belgium trip simple, straightforward and completely hassle-free for everyone involved.',
             'Kind words',
             'Stress-Free',
-            'Worries Ever',
+            'No Worries',
         ] as $copy) {
             $this->assertStringContainsString($copy, $text);
         }

@@ -35,7 +35,7 @@
         </div>
 
         <div class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:px-8 sm:py-7 lg:pt-14">
-            <x-enquiry-form form-name="modal" mode="modal" :extended="true" id-prefix="m" submit-label="Send my request" submit-variant="cta" />
+            <x-enquiry-form form-name="modal" mode="modal" :extended="true" id-prefix="m" submit-variant="cta" />
         </div>
     </div>
 </div>

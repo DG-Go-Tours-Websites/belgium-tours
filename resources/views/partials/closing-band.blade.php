@@ -9,7 +9,7 @@
         <span class="mx-auto mt-6 block h-0.5 w-12 bg-amber" aria-hidden="true"></span>
         <p class="mx-auto mt-6 max-w-xl text-lg text-ink/85">Tell us when you want to go and who is coming. We will send a free quote.</p>
         <div class="mt-9 flex flex-wrap justify-center gap-4">
-            <x-button square size="lg" variant="cta" icon="arrow-right" @click="$store.modal.open({ tourType: {{ \Illuminate\Support\Js::from($modalType ?? '') }} })">Get a free quote</x-button>
+            <x-button square size="lg" variant="cta" icon="arrow-right" @click="$store.modal.open({ tourType: {{ \Illuminate\Support\Js::from($modalType ?? '') }} })">Get a Quote</x-button>
             <x-button square size="lg" variant="outline" @click="$store.modal.open({ mode: 'question', tourType: {{ \Illuminate\Support\Js::from($modalType ?? '') }} })">Ask us a question</x-button>
         </div>
     </div>

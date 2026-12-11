@@ -46,7 +46,7 @@
         <div class="prose-page mt-8 text-lg">{!! $post->body !!}</div>
 
         <div class="mt-12 flex flex-wrap items-center gap-4 border-t border-ink/15 pt-8">
-            <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Plan my trip</x-button>
+            <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
             <a href="{{ route('journal.index') }}" class="font-semibold underline decoration-amber decoration-2 underline-offset-4">All articles</a>
         </div>
     </div>

@@ -15,7 +15,7 @@
             </h2>
             <p class="mt-6 max-w-md text-lg leading-relaxed text-cream/80">{{ $c('journey_text') ?: 'From hidden canals to medieval towns, every journey adds a new chapter to your story.' }}</p>
             <button type="button" @click="$store.modal.open()" class="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-amber px-7 py-3 font-sans text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-amber transition-colors duration-200 hover:bg-amber hover:text-ink focus-visible:bg-amber focus-visible:text-ink">
-                {{ $c('journey_cta') ?: 'Plan my journey now' }} @icon('arrow-right', 'size-4')
+                Get a Quote @icon('arrow-right', 'size-4')
             </button>
         </div>
 
@@ -123,7 +123,7 @@
                                     <a :href="cur.url" class="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-amber underline decoration-amber decoration-2 underline-offset-4 hover:text-white">View tours <span aria-hidden="true">&rarr;</span><span class="sr-only" x-text="' in ' + cur.name"></span></a>
                                 </template>
                                 <template x-if="cur.count === 0">
-                                    <button type="button" class="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-amber underline decoration-amber decoration-2 underline-offset-4 hover:text-white" @click="close(); $store.modal.open()">Plan a trip here <span aria-hidden="true">&rarr;</span></button>
+                                    <button type="button" class="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-amber underline decoration-amber decoration-2 underline-offset-4 hover:text-white" @click="close(); $store.modal.open()">Get a Quote <span aria-hidden="true">&rarr;</span></button>
                                 </template>
                             </div>
                             <button type="button" class="jm-close" @click="close(true)" aria-label="Close city details">&times;</button>

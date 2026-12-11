@@ -54,7 +54,7 @@
                         </ul>
                     </details>
                     <div class="mt-4 bg-cream p-4 text-ink [&_button]:!rounded-none [&_input]:!rounded-none [&_select]:!rounded-none [&_textarea]:!rounded-none [&_label.text-sm]:!text-xs">
-                        <x-enquiry-form form-name="hero-quiz" mode="quiz" id-prefix="q" :package="$quizPackage ?? null" submit-label="Get my free quote" />
+                        <x-enquiry-form form-name="hero-quiz" mode="quiz" id-prefix="q" :package="$quizPackage ?? null" />
                     </div>
                     <button type="button" @click="back()" class="mt-3 min-h-11 text-sm font-semibold text-slate underline underline-offset-4 hover:text-ink">Back</button>
                 </div>
@@ -63,7 +63,7 @@
 
         <div class="no-js-only">
             <p class="mt-3">Tell us about your trip and we will send a free quote.</p>
-            <div class="mt-4 bg-cream p-4 text-ink [&_button]:!rounded-none [&_input]:!rounded-none [&_select]:!rounded-none [&_textarea]:!rounded-none [&_label.text-sm]:!text-xs"><x-enquiry-form form-name="hero-quiz" id-prefix="ns" :extended="true" :tour-type="$quizTourType ?? null" :package="$quizPackage ?? null" submit-label="Get my free quote" /></div>
+            <div class="mt-4 bg-cream p-4 text-ink [&_button]:!rounded-none [&_input]:!rounded-none [&_select]:!rounded-none [&_textarea]:!rounded-none [&_label.text-sm]:!text-xs"><x-enquiry-form form-name="hero-quiz" id-prefix="ns" :extended="true" :tour-type="$quizTourType ?? null" :package="$quizPackage ?? null" /></div>
         </div>
     </div>
 

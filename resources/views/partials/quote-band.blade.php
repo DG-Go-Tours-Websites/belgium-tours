@@ -20,7 +20,7 @@
         @endif
 
         <div class="mt-9 flex flex-wrap justify-center gap-4">
-            <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">{{ $c('qb_cta') ?: 'Plan my trip' }}</x-button>
+            <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
             <x-button variant="light" size="lg" :href="route('packages.index')">{{ $c('qb_cta2') ?: 'See Packages' }}</x-button>
         </div>
     </div>

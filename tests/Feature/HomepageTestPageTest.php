@@ -30,7 +30,7 @@ class HomepageTestPageTest extends TestCase
     public function test_the_main_home_page_has_the_redesigned_layout_and_is_indexable(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('Inquire Now')
+            ->assertSee('Get a Quote')
             ->assertSee('Why travel with us', false)
             ->assertSee('Find your style', false)
             ->assertSee('mega-tours-test', false)
@@ -200,16 +200,17 @@ class HomepageTestPageTest extends TestCase
         }
     }
 
-    public function test_the_phone_menu_has_the_reference_layout_and_the_header_enquire_button_is_hidden_on_phones(): void
+    public function test_the_phone_header_shows_call_and_quote_buttons_beside_the_menu(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('max-sm:!hidden lg:hidden', $html, 'the header Enquire Now is hidden below 640px');
+        $this->assertStringContainsString('aria-label="Call us"', $html, 'the phone header has a Call button');
+        $this->assertStringContainsString('>Get a Quote</button>', $html, 'the phone header has a quote button');
         $nav = substr($html, strpos($html, 'id="mobile-nav-test"'));
         $nav = substr($nav, 0, strpos($nav, '</nav>'));
         $this->assertStringContainsString('aria-controls="m-sub-tours"', $nav);
         $this->assertStringContainsString('aria-controls="m-sub-about"', $nav);
         $this->assertStringContainsString('All packages', $nav);
-        $this->assertStringContainsString('Get a free quote', $nav);
+        $this->assertStringContainsString('Get a Quote', $nav);
         $this->assertStringContainsString('Self Drive', $nav, 'tour type cards');
         $this->assertStringContainsString('Meet Our Team', $nav, 'about cards');
         $this->assertStringContainsString('Contact Us', $nav);

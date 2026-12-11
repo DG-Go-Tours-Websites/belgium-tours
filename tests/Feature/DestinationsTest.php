@@ -54,7 +54,7 @@ class DestinationsTest extends TestCase
         $this->assertStringContainsString('<em class="heading-accent">Your Way</em>', $html);
         $start = strpos($html, 'aria-labelledby="qb-title"');
         $section = substr($html, $start, strpos($html, '</section>', $start) - $start);
-        $this->assertStringContainsString('Plan my trip', $section);
+        $this->assertStringContainsString('Get a Quote', $section);
         $this->assertStringContainsString('$store.modal.open()', $section);
         $this->assertStringContainsString('href="'.route('packages.index').'"', $section);
         foreach (['Self drive', 'Private chauffeur', 'Coach tours'] as $style) {

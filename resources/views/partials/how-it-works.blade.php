@@ -19,7 +19,7 @@
             <h2 id="how-title" class="mt-5 text-heading">@heading($c('steps_heading') ?: 'How it *works*')</h2>
             <p class="mt-6 max-w-md text-lg leading-relaxed text-slate">{{ $c('steps_sub') }}</p>
             <div class="mt-8">
-                <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">{{ $c('steps_cta') ?: 'Get my free quote' }}</x-button>
+                <x-button variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
             </div>
         </div>
 

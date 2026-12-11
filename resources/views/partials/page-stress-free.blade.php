@@ -36,6 +36,6 @@
                 </template>
             </div>
         </div>
-        <div class="mt-12 border-t border-white/25 pt-10 text-center"><x-button square variant="cta" size="lg" @click="$store.modal.open()">Get a Free Quote</x-button></div>
+        <div class="mt-12 border-t border-white/25 pt-10 text-center"><x-button square variant="cta" size="lg" @click="$store.modal.open()">Get a Quote</x-button></div>
     </div>
 </section>

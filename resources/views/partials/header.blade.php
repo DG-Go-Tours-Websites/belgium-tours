@@ -90,7 +90,7 @@
                             <div class="border-t border-ink/10 bg-cream">
                                 <div class="container-page flex items-center justify-between gap-4 py-3">
                                     <p class="text-sm text-ink">Not sure which way to travel suits you? Tell us what you like and we will suggest one.</p>
-                                    <x-button variant="cta" size="sm" @click="mega = null; $store.modal.open()">Get a free quote</x-button>
+                                    <x-button variant="cta" size="sm" @click="mega = null; $store.modal.open()">Get a Quote</x-button>
                                 </div>
                             </div>
                         </div>
@@ -146,7 +146,7 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            <x-button variant="cta" size="sm" class="hidden sm:inline-flex" @click="$store.modal.open()">Get a free quote</x-button>
+            <x-button variant="cta" size="sm" class="hidden sm:inline-flex" @click="$store.modal.open()">Get a Quote</x-button>
             <button type="button" class="nav-menu-btn grid size-11 place-items-center rounded-full text-black hover:bg-black/5 lg:hidden" @click="open = !open" :aria-expanded="open" aria-controls="mobile-nav" aria-label="Menu">
                 @icon('menu')
             </button>
@@ -166,7 +166,7 @@
                 <li><a href="{{ $url }}" class="block px-4 py-2.5 text-lg font-semibold text-black">{{ $label }}</a></li>
             @endforeach
             <li><a href="{{ route('contact') }}" class="block px-1 py-3 text-lg font-semibold text-black">Contact</a></li>
-            <li class="pt-2"><x-button variant="cta" class="w-full" @click="open = false; $store.modal.open()">Start Your Adventure</x-button></li>
+            <li class="pt-2"><x-button variant="cta" class="w-full" @click="open = false; $store.modal.open()">Get a Quote</x-button></li>
         </ul>
     </nav>
 </header>

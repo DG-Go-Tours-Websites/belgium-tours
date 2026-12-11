@@ -12,7 +12,7 @@
                     @if($site->phone)
                         <x-button variant="light" size="sm" :href="'tel:'.$site->phone_href">@icon('phone', 'size-4') {{ $c('faq_call') ?: 'Call us' }}</x-button>
                     @endif
-                    <x-button variant="cta" size="sm" icon="arrow-right" @click="$store.modal.open()">{{ $c('faq_cta') ?: 'Get Quote Now' }}</x-button>
+                    <x-button variant="cta" size="sm" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
                 </div>
             </div>
         </div>

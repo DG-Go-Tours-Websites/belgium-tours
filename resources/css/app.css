@@ -305,6 +305,7 @@
     color: var(--color-ref-muted);
 }
 .pkg-card__more {
+    position: relative;
     align-self: flex-start;
     margin: 0.9rem 0 1.3rem;
     border-bottom: 1px solid var(--color-moss-line);
@@ -317,6 +318,16 @@
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 .pkg-card__more:hover { color: var(--color-ink); border-color: var(--color-ink); }
+/* Invisible 44px tap area around the small "More Info" text, with some room at the sides; the look is unchanged. */
+.pkg-card__more::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -0.75rem;
+    left: -0.75rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
+}
 .pkg-card__foot {
     margin-top: auto;
     display: flex;

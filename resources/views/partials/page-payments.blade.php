@@ -6,14 +6,14 @@
         ['smartphone', 'images/photos/countryside', 'No More Payment Headaches', 'Let each traveler pay securely online, with no more chasing or managing group payments.'],
         ['shield', 'images/photos/liege-guillemins', 'Secure & Convenient', 'Fast, safe and hassle-free transactions so you can book with complete confidence.'],
         ['bookmark', 'images/photos/bruges-belfry', 'Instant Booking Confirmation', 'Once your group is finalised, booking is confirmed immediately, with no back and forth.'],
-        ['banknote', 'images/photos/bruges-market', 'Flexible Payment Options', 'Multiple secure payment options available to suit every traveler in your whole group.'],
+        ['banknote', 'images/photos/bruges-market', 'Flexible Payment Options', 'Multiple secure payment options available to suit every traveler in your group.'],
     ];
 @endphp
 <section x-ignore data-lazy-alpine class="cv-auto bg-white py-16 sm:py-24" aria-labelledby="ht-pay">
     <div class="container-wide">
         <div class="mx-auto max-w-4xl text-center">
             @include('partials.ht-eyebrow', ['label' => 'Find your style', 'center' => true])
-            <h2 id="ht-pay" class="mt-5 font-serif text-heading">@heading('Simple, Secure Payments, No *Worries Ever*')</h2>
+            <h2 id="ht-pay" class="mt-5 font-serif text-heading">@heading('Simple, Secure Payments with *No Worries*')</h2>
             <p class="mx-auto mt-5 max-w-3xl text-lg text-ink">Whether you are traveling with friends, family or colleagues, our flexible group payment options make booking your Belgium trip simple, straightforward and completely hassle-free for everyone involved.</p>
         </div>
         {{-- Phones (below sm): a swipeable scroll-snap carousel, one card at a time with the next card peeking 20px in from the right, and pill dots like the package carousels; from sm up the 2 / 4 column grid is unchanged --}}
@@ -38,6 +38,6 @@
             </template>
         </div>
         </div>
-        <div class="mt-12 text-center"><x-button square variant="cta" size="lg" @click="$store.modal.open()">Get Your Free Quote</x-button></div>
+        <div class="mt-12 text-center"><x-button square variant="cta" size="lg" @click="$store.modal.open()">Get a Quote</x-button></div>
     </div>
 </section>

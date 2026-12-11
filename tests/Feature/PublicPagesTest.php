@@ -73,7 +73,7 @@ class PublicPagesTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        foreach (['Tailor-made in Belgium', 'Every Journey, Personally', 'Bespoke itineraries', 'Handpicked stays', 'Local expert guides', 'Plan My Journey'] as $text) {
+        foreach (['Tailor-made in Belgium', 'Every Journey, Personally', 'Bespoke itineraries', 'Handpicked stays', 'Local expert guides', 'Get a Quote'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
         $this->assertStringContainsString('bg-cta text-white hover:bg-cta-hover', $html, 'CTA button style: white text on the 4.5:1 orange, dark green hover');

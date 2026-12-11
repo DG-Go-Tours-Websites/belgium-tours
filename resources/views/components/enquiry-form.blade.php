@@ -4,7 +4,7 @@
     'tourType' => null,       // tour type name to pre-fill
     'mode' => 'standalone',   // standalone | modal | quiz
     'extended' => false,      // adds time of year, group size and nights
-    'submitLabel' => 'Get my free quote',
+    'submitLabel' => 'Get My Free Quote',
     'idPrefix' => 'f',
     'submitVariant' => 'primary', // button variant of the submit button (see components/button)
 ])
@@ -12,6 +12,8 @@
     $id = fn ($n) => $idPrefix.'-'.$n;
     $countries = config('gotour.countries');
     $siteKey = $site->recaptcha_key ?? null;
+    // The popup in question mode is not a quote form, so it has its own submit label.
+    $submitText = "submitting ? 'Sending…' : ".($mode === 'modal' ? "(\$store.modal.mode === 'question' ? 'Send my question' : '{$submitLabel}')" : "'{$submitLabel}'");
 @endphp
 <form method="POST" action="{{ route('enquiry.store') }}" novalidate
       x-data="enquiryForm({ formName: '{{ $formName }}', captcha: '{{ $mode === 'quiz' ? 'now' : ($mode === 'modal' ? 'modal' : 'touch') }}', country: '{{ old('country', 'US') }}', countries: {{ \Illuminate\Support\Js::from(collect($countries)->mapWithKeys(fn ($c) => [$c[0] => ['dial' => $c[2], 'min' => $c[3], 'max' => $c[4]]])) }} })" x-ref="form" @submit.prevent="submit()"
@@ -131,7 +133,7 @@
     <p class="ef-error rounded-lg bg-red-50 p-3 text-sm font-semibold text-red-900" x-show="generalError" x-text="generalError" role="alert"></p>
 
     <div class="ef-submit" x-show="!done">
-        <x-button type="submit" :variant="$submitVariant" size="lg" class="w-full" x-bind:disabled="submitting" x-text="submitting ? 'Sending…' : '{{ $submitLabel }}'">{{ $submitLabel }}</x-button>
+        <x-button type="submit" :variant="$submitVariant" size="lg" class="w-full" x-bind:disabled="submitting" x-text="{{ $submitText }}">{{ $submitLabel }}</x-button>
     </div>
     <p x-cloak x-show="done" role="status" class="ef-done rounded-xl bg-sky-soft p-4 text-center font-display text-lg font-medium">Thank you! Your inquiry is on its way…</p>
 </form>

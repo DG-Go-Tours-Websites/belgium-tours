@@ -1,5 +1,5 @@
 {{-- Tour type photo card (home "Three Ways to Travel" and the "Other ways to see Belgium" band on the tour type pages): full-bleed photo under a dark
-     bottom gradient, serif title, tagline, small uppercase "Best for" line and an outlined square "Get Quote" button, all bottom-left. Include with: t (TourType).
+     bottom gradient, serif title, tagline, small uppercase "Best for" line and an outlined square "Get a Quote" button, all bottom-left. Include with: t (TourType).
      Optional: cls (extra classes for the article, e.g. the phone carousel width). The look lives here only. --}}
 @php
     $bestFor = ['self-drive' => 'Couples · Families · Independent travelers', 'chauffeur-driven' => 'Couples · Solo travelers · Luxury seekers', 'coach-tours' => 'Solo travelers · Couples · Groups'];
@@ -11,6 +11,6 @@
     @if($t->menu_text)<p class="mt-1 text-[0.95rem] text-white">{{ $t->menu_text }}</p>@endif
     @if(isset($bestFor[$t->slug]))<p class="mt-5 text-xs font-medium uppercase tracking-[0.08em] text-white/85"><span class="text-white/70">Best for</span> · {{ $bestFor[$t->slug] }}</p>@endif
     <div class="mt-4">
-        <button type="button" @click="$store.modal.open({ tourType: {{ \Illuminate\Support\Js::from($t->name) }} })" class="inline-flex min-h-11 items-center border border-white px-6 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-white hover:text-ink">Get Quote</button>
+        <button type="button" @click="$store.modal.open({ tourType: {{ \Illuminate\Support\Js::from($t->name) }} })" class="inline-flex min-h-11 items-center border border-white px-6 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-white hover:text-ink">Get a Quote</button>
     </div>
 </article>
