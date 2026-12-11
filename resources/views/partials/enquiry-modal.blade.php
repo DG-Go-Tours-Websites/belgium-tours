@@ -16,7 +16,7 @@
             <div class="absolute inset-0 -z-10 bg-ink/75 lg:bg-transparent lg:bg-gradient-to-t lg:from-ink lg:via-ink/80 lg:to-ink/20" aria-hidden="true"></div>
 
             <h2 id="modal-title" class="text-[1.35rem] leading-[1.2] text-white sm:text-3xl lg:text-[2.15rem] lg:leading-[1.15]"
-                x-text="$store.modal.heading || ($store.modal.mode === 'question' ? 'Ask us a question' : 'Fill out this form and {{ $site->discount }}')">Fill out this form and {{ $site->discount }}</h2>
+                x-text="$store.modal.heading || ($store.modal.mode === 'question' ? 'Ask us a question' : 'Fill out this form {{ $site->discount }}')">Fill out this form {{ $site->discount }}</h2>
             <p class="mt-2 text-sm font-semibold text-amber-light" x-show="$store.modal.packageName" x-text="'About: ' + $store.modal.packageName"></p>
             <p class="mt-2 text-sm leading-relaxed text-white/90 max-sm:hidden lg:mt-3 lg:text-base" x-show="!$store.modal.packageName">Tell us a little about your trip. A travel specialist replies with a free quote.</p>
 

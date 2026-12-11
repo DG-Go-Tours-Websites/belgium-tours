@@ -24,7 +24,7 @@ class SettingsSeeder extends Seeder
             'recaptcha_site_key' => '',
             'recaptcha_secret_key' => '',
             'footer_text' => 'Self drive, chauffeur driven and coach tours of Belgium, planned around you.',
-            'quote_discount_text' => 'save on your trip',
+            'quote_discount_text' => 'about your trip',
             'default_meta_description' => 'Belgium tours and tailor-made European vacations: self drive, chauffeur driven and coach tours. Get a free, no-obligation quote.',
             'logo' => '',
             'favicon' => '',

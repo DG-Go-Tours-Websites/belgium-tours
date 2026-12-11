@@ -39,7 +39,7 @@
     <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
         <h2 class="text-xl">Enquiries and tracking</h2>
         <x-admin.input name="notification_emails" label="Send new-enquiry emails to" :value="$s['notification_emails'] ?? ''" help="Separate several addresses with commas." />
-        <x-admin.input name="quote_discount_text" label="Quote popup wording" :value="$s['quote_discount_text'] ?? ''" help='Completes "Fill out this form and ...". Only promise a discount you really offer.' />
+        <x-admin.input name="quote_discount_text" label="Quote popup wording" :value="$s['quote_discount_text'] ?? ''" help='Completes "Fill out this form ...". Only promise a discount you really offer.' />
         <x-admin.input name="gtm_id" label="Google Tag Manager ID" :value="$s['gtm_id'] ?? ''" placeholder="GTM-XXXXXXX" help="Leave blank to switch tracking off." />
         <p class="text-sm text-slate">reCAPTCHA keys and the on/off switch are in <a href="{{ route('admin.recaptcha.edit') }}" class="underline">Admin > reCAPTCHA</a>.</p>
     </section>

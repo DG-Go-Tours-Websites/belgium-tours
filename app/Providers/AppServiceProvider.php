@@ -55,7 +55,7 @@ class AppServiceProvider extends ServiceProvider
                 'instagram' => Setting::get('social_instagram'),
                 'gtm' => Setting::get('gtm_id'),
                 'footer_text' => Setting::get('footer_text'),
-                'discount' => Setting::get('quote_discount_text', 'save on your trip'),
+                'discount' => Setting::get('quote_discount_text', 'about your trip'),
                 'meta_description' => Setting::get('default_meta_description'),
                 'logo' => Setting::get('logo'),
                 'favicon' => Setting::get('favicon'),
