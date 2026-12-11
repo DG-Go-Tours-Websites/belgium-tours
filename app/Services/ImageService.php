@@ -72,7 +72,7 @@ class ImageService
     {
         $places = [
             'packages' => ['hero_image', 'social_image', 'description'], 'package_images' => ['path'], 'tour_types' => ['image'],
-            'experiences' => ['image'], 'travel_styles' => ['image'], 'testimonials' => ['photo'], 'team_members' => ['photo'],
+            'experiences' => ['image', 'intro_image'], 'travel_styles' => ['image', 'intro_image'], 'testimonials' => ['photo'], 'team_members' => ['photo'],
             'posts' => ['image', 'body'], 'pages' => ['content', 'body'], 'settings' => ['value'], 'code_snippets' => ['code'],
         ];
         $name = basename($path); // the random file name: also found inside JSON, where slashes are escaped

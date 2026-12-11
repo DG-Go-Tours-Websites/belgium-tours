@@ -11,7 +11,7 @@ class Experience extends Model
 {
     use Trashable;
 
-    protected $fillable = ['name', 'slug', 'description', 'intro', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active'];
+    protected $fillable = ['name', 'hero_title', 'slug', 'description', 'intro', 'intro_image', 'intro_image_alt', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active'];
 
     protected function casts(): array
     {

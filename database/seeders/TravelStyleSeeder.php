@@ -7,6 +7,8 @@ use App\Models\Package;
 use App\Models\TravelStyle;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -55,6 +57,34 @@ class TravelStyleSeeder extends Seeder
         ];
     }
 
+    /** The starter photo of each intro section (a different one from the hero), only where none is set. */
+    public static function fillIntroImages(): void
+    {
+        $photos = [
+            'experiences' => [
+                'bruges' => ['bruges-belfry', 'The Belfry of Bruges'],
+                'ghent' => ['gravensteen', 'Gravensteen castle in Ghent'],
+                'brussels' => ['brussels-facades', 'Gilded house fronts on the Grand Place in Brussels'],
+                'antwerp' => ['antwerp-guildhouses', 'Guildhouses on the Grote Markt in Antwerp'],
+                'leuven' => ['leuven-hall-tower', 'The Gothic town hall of Leuven'],
+                'ardennes' => ['dinant-citadel', 'Dinant with its citadel above the river'],
+            ],
+            'travel_styles' => [
+                'medieval-cities' => ['gravensteen', 'Gravensteen castle in Ghent'],
+                'art-architecture' => ['antwerp-guildhouses', 'Guildhouses on the Grote Markt in Antwerp'],
+                'food-chocolate' => ['brussels-facades', 'Gilded house fronts on the Grand Place in Brussels'],
+                'beer-abbeys' => ['dinant-citadel', 'Dinant with its citadel above the river'],
+                'history-heritage' => ['about-menu-ypres', 'The Cloth Hall in Ypres'],
+                'nature-countryside' => ['countryside', 'Countryside near Falmignoul'],
+            ],
+        ];
+        foreach ($photos as $table => $rows) {
+            foreach ($rows as $slug => [$photo, $alt]) {
+                DB::table($table)->where('slug', $slug)->whereNull('intro_image')->update(['intro_image' => 'images/photos/'.$photo, 'intro_image_alt' => $alt]);
+            }
+        }
+    }
+
     public function run(): void
     {
         foreach ($this->styles() as $i => [$name, $line, $intro, $photo, $alt, $focus, $words]) {
@@ -76,6 +106,11 @@ class TravelStyleSeeder extends Seeder
 
         foreach (self::destinationIntros() as $slug => $intro) {
             Experience::withoutGlobalScope(SoftDeletingScope::class)->where('slug', $slug)->whereNull('intro')->update(['intro' => $intro]);
+        }
+
+        // Also run by an older migration, before the intro photo columns exist.
+        if (Schema::hasColumn('travel_styles', 'intro_image')) {
+            self::fillIntroImages();
         }
     }
 }

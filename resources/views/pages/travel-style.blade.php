@@ -20,7 +20,7 @@
 
 @section('content')
 @include('partials.quiz-hero', [
-    'heroTitle' => $style->name,
+    'heroTitle' => $style->hero_title ?: $style->name,
     'heroOneLine' => true,
     'heroOneLineEverywhere' => true,
     'heroText' => $style->description,
@@ -29,6 +29,8 @@
     'crumbMid' => [route('travel-styles.index'), 'Travel styles'],
     'crumb' => $style->name,
 ])
+
+@include('partials.place-intro', ['place' => $style, 'heading' => 'Belgium for *'.$style->name.'*'])
 
 {{-- TRIPS OF THIS STYLE --}}
 <section class="bg-ivory py-16 sm:py-24" aria-labelledby="style-trips-title">

@@ -14,6 +14,29 @@ class DestinationAndStylePagesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_hero_title_and_intro_section_come_from_the_admin(): void
+    {
+        $this->seed();
+        $this->get('/destinations/bruges')->assertOk()->assertSee('Explore')->assertSee('id="place-intro-title"', false)->assertSee('bruges-belfry');
+        $this->get('/travel-styles/food-chocolate')->assertOk()->assertSee('id="place-intro-title"', false)->assertSee('brussels-facades');
+
+        $this->actingAs(\App\Models\AdminUser::firstOrFail());
+        foreach (['experiences' => [\App\Models\Experience::class, '/destinations/'], 'travel-styles' => [\App\Models\TravelStyle::class, '/travel-styles/']] as $screen => [$model, $path]) {
+            $item = $model::firstOrFail();
+            $this->get("/admin/$screen/{$item->id}/edit")->assertOk()->assertSee('Hero section title')->assertSee('Intro section content')->assertSee('Intro section image');
+            $this->put("/admin/$screen/{$item->id}", [
+                'name' => $item->name, 'active' => 1, 'hero_title' => 'Zebra headline',
+                'intro' => "First paragraph here.\n\nSecond <b>paragraph</b>.", 'intro_image_alt' => 'My photo words',
+            ])->assertSessionHasNoErrors();
+
+            $this->get($path.$item->slug)->assertOk()->assertSee('Zebra Headline')->assertSee('First paragraph here.')
+                ->assertSee('Second &lt;b&gt;paragraph&lt;/b&gt;.', false)->assertSee('My photo words');
+
+            $this->put("/admin/$screen/{$item->id}", ['name' => $item->name, 'active' => 1, 'hero_title' => '', 'intro' => ''])->assertSessionHasNoErrors();
+            $this->get($path.$item->slug)->assertDontSee('id="place-intro-title"', false)->assertDontSee('Zebra Headline');
+        }
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -49,7 +49,7 @@
                             @foreach(['now' => 'Now', 'then' => 'This version'] as $side => $heading)
                                 <div class="min-w-0">
                                     <p class="mb-1 text-sm font-semibold text-slate">{{ $heading }}</p>
-                                    @if(in_array($name, ['hero_image', 'image', 'photo', 'content.hero_image', 'logo', 'favicon'], true) && $values[$side] && \App\Services\History\Resource::imageExists($values[$side]))
+                                    @if(in_array($name, ['hero_image', 'intro_image', 'image', 'photo', 'content.hero_image', 'logo', 'favicon'], true) && $values[$side] && \App\Services\History\Resource::imageExists($values[$side]))
                                         <img src="{{ asset(preg_match('/\.\w+$/', $values[$side]) ? $values[$side] : $values[$side].'-480.webp') }}" alt="" class="mb-2 h-24 w-36 rounded-xl object-cover">
                                     @endif
                                     <div class="max-h-60 overflow-y-auto rounded-xl border border-ink/10 p-3 break-words whitespace-pre-line {{ $side === 'then' ? 'bg-sky font-semibold' : '' }}">{{ $present->text($name, $values[$side]) }}</div>

@@ -20,7 +20,7 @@
 
 @section('content')
 @include('partials.quiz-hero', [
-    'heroTitle' => 'Explore '.$destination->name,
+    'heroTitle' => $destination->hero_title ?: 'Explore '.$destination->name,
     'heroOneLine' => true,
     'heroOneLineEverywhere' => true,
     'heroText' => $destination->description,
@@ -29,6 +29,8 @@
     'crumbMid' => [route('destinations.index'), 'Destinations'],
     'crumb' => $destination->name,
 ])
+
+@include('partials.place-intro', ['place' => $destination, 'heading' => 'Discover *'.$destination->name.'*'])
 
 {{-- TRIPS THAT VISIT IT --}}
 <section class="bg-ivory py-16 sm:py-24" aria-labelledby="dest-trips-title">
