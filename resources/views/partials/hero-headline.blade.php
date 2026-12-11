@@ -1,7 +1,7 @@
 {{-- The hero headline, styled exactly like the home page hero: white serif, two lines (split at the first comma, otherwise halfway through the words),
      a soft text shadow and the orange brush underline under the second line. Include with: title (the *accent* markers are ignored here).
      Optional, both shrink the font when the words are too long for the column (--fit is roughly the longest line's width in em):
-     oneLine  = from sm up the whole headline stays on ONE line (on phones it may wrap);
+     oneLine  = from sm up the whole headline stays on ONE line (on phones it may wrap); with everyWidth, on phones too;
      twoLines = exactly the two lines at every screen size, neither of them ever wrapping again. --}}
 @php
     $headline = \App\Support\Heading::titleCase(trim(str_replace('*', '', (string) $title)));
@@ -20,10 +20,10 @@
             if ($best === null || $longest < $best) { $best = $longest; [$hl1, $hl2] = $pair; }
         }
     }
-    $fit = round(max(1, mb_strlen($hl1), mb_strlen($hl2)) * 0.52, 2);
+    $fit = round(max(1, mb_strlen($hl1), mb_strlen($hl2)) * (empty($everyWidth) ? 0.52 : 0.57), 2);
     $size = match (true) {
-        $single => 'text-[2.65rem] text-balance sm:whitespace-nowrap sm:text-[length:min(4.25rem,calc(100cqw/var(--fit)))]',
-        $double => 'whitespace-nowrap text-[length:min(2.65rem,calc(100cqw/var(--fit)))] sm:text-[length:min(3.75rem,calc(100cqw/var(--fit)))] lg:text-[length:min(4.25rem,calc(100cqw/var(--fit)))]',
+        $single && empty($everyWidth) => 'text-[2.65rem] text-balance sm:whitespace-nowrap sm:text-[length:min(4.25rem,calc(100cqw/var(--fit)))]',
+        $single || $double => 'whitespace-nowrap text-[length:min(2.65rem,calc(100cqw/var(--fit)))] sm:text-[length:min(3.75rem,calc(100cqw/var(--fit)))] lg:text-[length:min(4.25rem,calc(100cqw/var(--fit)))]',
         default => 'text-[2.65rem] sm:text-6xl lg:text-[4.25rem]',
     };
     $fitted = $single || $double;

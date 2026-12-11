@@ -21,6 +21,8 @@
 @section('content')
 @include('partials.quiz-hero', [
     'heroTitle' => 'Explore '.$destination->name,
+    'heroOneLine' => true,
+    'heroOneLineEverywhere' => true,
     'heroText' => $destination->description,
     'heroImage' => $destination->image,
     'heroAlt' => $destination->image_alt ?: $destination->name,

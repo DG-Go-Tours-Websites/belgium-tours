@@ -21,6 +21,8 @@
 @section('content')
 @include('partials.quiz-hero', [
     'heroTitle' => $style->name,
+    'heroOneLine' => true,
+    'heroOneLineEverywhere' => true,
     'heroText' => $style->description,
     'heroImage' => $style->image,
     'heroAlt' => $style->image_alt ?: $style->name,
