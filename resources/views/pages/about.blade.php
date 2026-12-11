@@ -17,12 +17,6 @@
 
 @php $c = fn ($k) => $home->block($k); @endphp
 
-<section class="py-12 sm:py-16">
-    <div class="container-page">
-        <div class="prose-page">{!! $page->body !!}</div>
-    </div>
-</section>
-
 {{-- The same sections as on the home page, with the home page wording --}}
 @include('partials.tailor-made')
 
