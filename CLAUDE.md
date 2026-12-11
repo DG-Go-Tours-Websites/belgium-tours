@@ -118,3 +118,4 @@ Create the MySQL database `gobelgium` first. Details and troubleshooting: `docs/
 - Windows/PowerShell writes UTF-8 with BOM for some redirects; PHP files must be BOM-free.
 - `public/robots.txt` must not exist (the route serves it).
 - Admin quiz step keys feed GHL fields via `GhlFields::quizFieldMap()`. A brand-new step is still sent inside "Quiz Answers" text; add a mapping to give it its own field.
+- **Admin upload fields (2026-12-11).** Every `input[type=file]` in the admin is styled by one rule block at the end of `resources/css/admin-theme.css` (visible border, sage "Choose File" button, pointer cursor, orange border and green button on hover, focus ring). Do not style file inputs per view.
