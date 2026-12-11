@@ -14,7 +14,7 @@
             @if($place->checklist)
                 <ul class="mt-6 space-y-3">
                     @foreach($place->checklist as $item)
-                        <li class="flex items-start gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center bg-amber/20 text-amber-ink">@icon('check', 'size-4')</span><span>{{ $item }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center bg-forest text-white">@icon('check', 'size-4')</span><span>{{ $item }}</span></li>
                     @endforeach
                 </ul>
             @endif
