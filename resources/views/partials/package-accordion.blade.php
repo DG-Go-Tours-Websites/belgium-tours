@@ -10,9 +10,9 @@
                         :aria-expanded="open === {{ $i }} ? 'true' : 'false'" aria-controls="{{ $kind }}-p-{{ $i }}"
                         class="flex w-full cursor-pointer items-center gap-4 p-4 text-left sm:p-5 [&[aria-expanded=true]>svg]:rotate-180">
                     @if($kind === 'day')
-                        <span class="shrink-0 rounded-full bg-amber px-3.5 py-1.5 text-sm font-bold text-ink">Day {{ $i + 1 }}</span>
+                        <span class="shrink-0 rounded-full bg-amber px-3.5 py-1.5 text-sm font-bold text-white">Day {{ $i + 1 }}</span>
                     @else
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-sm font-bold text-ink" aria-hidden="true">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-amber text-sm font-bold text-white" aria-hidden="true">{{ str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) }}</span>
                     @endif
                     <span class="flex-1 font-display text-lg leading-snug text-ink sm:text-xl">{{ $item['title'] }}</span>
                     @icon('chevron-down', 'size-5 shrink-0 text-slate transition-transform duration-300')
@@ -24,14 +24,14 @@
                  :style="open === {{ $i }} ? 'grid-template-rows: 1fr' : 'grid-template-rows: 0fr'"
                  @if($i !== 0) inert @endif :inert="open !== {{ $i }}">
                 <div class="min-h-0 overflow-hidden">
-                    <div class="grid gap-5 px-4 pb-5 sm:px-5 {{ $img ? 'md:grid-cols-[minmax(0,17rem)_1fr] md:items-start' : '' }}">
+                    <div class="grid gap-5 px-4 pb-5 sm:px-5 {{ $img ? 'md:grid-cols-[minmax(0,42%)_1fr] lg:grid-cols-[minmax(0,28rem)_1fr] md:items-start' : '' }}">
                         @if($img)
                             <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-sky-soft">
-                                <x-photo :base="$img['base']" :alt="$img['alt']" :widths="[480, 800, 1280]" sizes="(min-width:768px) 272px, 92vw" fetchpriority="low" :ratio="[1600, 1200]" class="absolute inset-0 size-full" />
+                                <x-photo :base="$img['base']" :alt="$img['alt']" :widths="[480, 800, 1280]" sizes="(min-width:768px) 448px, 92vw" fetchpriority="low" :ratio="[1600, 1200]" class="absolute inset-0 size-full" />
                             </div>
                         @endif
                         <div>
-                            <p class="text-base leading-relaxed text-slate sm:text-lg">{{ $item['text'] }}</p>
+                            <div class="rich-lines text-base leading-relaxed text-slate sm:text-lg">{{ \App\Support\Lines::html($item['text'], $kind === 'highlight') }}</div>
                             @if(! empty($item['points']))
                                 <ul class="mt-3 space-y-1.5 text-slate">
                                     @foreach($item['points'] as $p)

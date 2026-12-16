@@ -90,8 +90,8 @@ class ImageService
     private function inUse(string $path): bool
     {
         $places = [
-            'packages' => ['hero_image', 'social_image', 'description'], 'package_images' => ['path'], 'tour_types' => ['image'],
-            'experiences' => ['image', 'intro_image'], 'travel_styles' => ['image', 'intro_image'], 'testimonials' => ['photo'], 'team_members' => ['photo'],
+            'packages' => ['hero_image', 'social_image', 'description', 'highlights', 'itinerary'], 'package_images' => ['path'], 'tour_types' => ['image', 'intro_image', 'hero_image', 'gallery'],
+            'experiences' => ['image', 'intro_image', 'hero_image', 'gallery'], 'travel_styles' => ['image', 'intro_image', 'hero_image', 'gallery'], 'testimonials' => ['photo'], 'team_members' => ['photo'],
             'posts' => ['image', 'body'], 'pages' => ['content', 'body'], 'settings' => ['value'], 'code_snippets' => ['code'],
         ];
         $name = basename($path); // the random file name: also found inside JSON, where slashes are escaped

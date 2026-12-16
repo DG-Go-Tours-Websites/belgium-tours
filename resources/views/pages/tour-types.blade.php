@@ -17,11 +17,14 @@
 @endpush
 
 @section('content')
+@php $d = \App\Support\PlaceContent::OVERVIEW['tours']; @endphp
 @include('partials.quiz-hero', [
-    'heroTitle' => 'Ways to travel Belgium',
-    'heroText' => 'Pick the way you want to travel and we will show you the trips built for it.',
-    'heroImage' => 'images/photos/gravensteen',
-    'heroAlt' => 'The Gravensteen castle in Ghent',
+    'heroTitle' => $page->block('hero_headline', $d['hero_headline']),
+    'heroText' => $page->block('hero_sub', $d['hero_sub']),
+    'heroImage' => $page->block('hero_image', $d['hero_image']),
+    'heroAlt' => $page->block('hero_image_alt', $d['hero_image_alt']),
+    'heroButton' => [$page->block('hero_button_label'), $page->block('hero_button_link')],
+    'heroAccents' => true,
     'crumb' => 'Tour Types',
 ])
 
@@ -60,5 +63,5 @@
     </div>
 </section>
 
-@include('partials.closing-band', ['label' => 'Your Belgium trip', 'heading' => 'Not sure which *way to travel* suits you?', 'modalType' => ''])
+@include('partials.closing-band', ['label' => $page->block('cta_label', $d['cta_label']), 'heading' => $page->block('cta_heading', $d['cta_heading']), 'text' => $page->block('cta_text', \App\Support\PlaceContent::CTA_TEXT), 'modalType' => ''])
 @endsection

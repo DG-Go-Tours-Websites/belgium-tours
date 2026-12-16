@@ -105,7 +105,7 @@ class TravelStyleSeeder extends Seeder
             // A style that has no trips yet gets them by keyword (a style that already has trips keeps exactly the ones an admin chose).
             if ($style->packages()->withoutGlobalScope(SoftDeletingScope::class)->doesntExist()) {
                 $ids = Package::withoutGlobalScope(SoftDeletingScope::class)->get()->filter(function ($p) use ($words) {
-                    $text = $p->title.' '.$p->route.' '.implode(' ', (array) $p->highlights);
+                    $text = $p->title.' '.$p->route.' '.implode(' ', array_map(fn ($h) => $h['title'].' '.$h['text'], $p->highlightItems()));
 
                     return collect($words)->contains(fn ($w) => stripos($text, $w) !== false);
                 })->pluck('id');

@@ -13,7 +13,7 @@ class Package extends Model
 
     protected $fillable = [
         'title', 'slug', 'tour_type_id', 'destination_id', 'nights', 'price_from', 'original_price', 'currency', 'route',
-        'summary', 'description', 'highlights', 'itinerary', 'inclusions', 'exclusions', 'faqs',
+        'summary', 'description', 'highlights', 'highlight_style', 'itinerary', 'inclusions', 'exclusions', 'faqs',
         'hero_image', 'hero_image_alt', 'seo_title', 'meta_description', 'social_image',
         'noindex', 'is_published', 'is_featured', 'sort',
     ];
@@ -32,6 +32,25 @@ class Package extends Model
             'price_from' => 'decimal:2',
             'original_price' => 'decimal:2',
         ];
+    }
+
+    /** The highlights as rows. Older packages hold plain lines; "Title: short description" splits into both. */
+    public function highlightItems(): array
+    {
+        return self::highlightRows((array) $this->highlights);
+    }
+
+    public static function highlightRows(array $rows): array
+    {
+        return array_values(array_map(function ($h) {
+            if (! is_array($h)) {
+                $h = trim((string) $h);
+                $parts = preg_split('/\s*[:\x{2013}\x{2014}]\s+/u', $h, 2);
+                $h = count($parts) === 2 && mb_strlen($parts[0]) <= 70 ? ['title' => $parts[0], 'text' => $parts[1]] : ['title' => $h];
+            }
+
+            return ['title' => (string) ($h['title'] ?? ''), 'text' => (string) ($h['text'] ?? ''), 'image' => (string) ($h['image'] ?? ''), 'image_alt' => (string) ($h['image_alt'] ?? '')];
+        }, $rows));
     }
 
     public function tourType(): BelongsTo

@@ -6,7 +6,7 @@
 @php
     $days = $package->nights + 1;
     $symbol = ['EUR' => '€', 'USD' => '$', 'GBP' => '£'][$package->currency] ?? $package->currency.' ';
-    $highlights = array_slice($package->highlights ?? [], 0, 3);
+    $highlights = array_column(array_slice($package->highlightItems(), 0, 3), 'title');
     $level = $level ?? 3;
     $typeName = $package->tourType?->name;
 @endphp

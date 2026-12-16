@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 /**
  * Small list/create/edit/delete screens driven by a field config.
  * Subclasses set $model, $routeBase and return config() + rules().
- * Field types: text, textarea, rich, number, checkbox, image, list (short lines to add, reorder and remove, stored as JSON), relation (a tick-box list that syncs a many-to-many: needs 'relation' = the method name and 'options' = a closure returning id => label).
+ * Field types: text, textarea, rich, number, checkbox, image, list (short lines to add, reorder and remove, stored as JSON), gallery (photos with alt text to add, replace, reorder and remove, stored as JSON [image, alt]), relation (a tick-box list that syncs a many-to-many: needs 'relation' = the method name and 'options' = a closure returning id => label).
  */
 abstract class CrudController extends Controller
 {
@@ -138,6 +138,20 @@ abstract class CrudController extends Controller
                     $record->{$name} = $images->store($request->file($name), $request->input($name.'_alt'))->path;
                 } elseif ($request->boolean($name.'_remove')) {
                     $record->{$name} = null;
+                }
+
+                continue;
+            }
+            if ($f['type'] === 'gallery') {
+                // The marker is added by the script, so a form where the list never appeared cannot wipe the photos.
+                unset($data[$name]);
+                if ($request->boolean($name.'_present')) {
+                    $photos = [];
+                    foreach ((array) $request->input($name, []) as $i => $row) {
+                        $file = $request->file("$name.$i.file");
+                        $photos[] = ['image' => $file ? $images->store($file, $row['alt'])->path : $row['image'], 'alt' => $row['alt']];
+                    }
+                    $data[$name] = $photos ?: null;
                 }
 
                 continue;

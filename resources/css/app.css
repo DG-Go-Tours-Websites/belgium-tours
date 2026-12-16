@@ -507,3 +507,11 @@ html:not(.js) .hero-slide, html:not(.js) .hero-slides[data-count] .hero-slide { 
 html:not(.js) .hero-slide-1 { opacity: 1; }
 html:not(.js) .hero-slide:not(.hero-slide-1) { display: none; }
 html:not(.js) .hero-single { animation: none; }
+
+/* Admin-typed text shown with its paragraphs, line breaks and lists (App\Support\Lines) */
+.rich-lines > * + * { margin-top: 0.85em; }
+.rich-lines ul, .pkg-bullets { list-style: disc outside; padding-left: 1.25rem; }
+.rich-lines li + li { margin-top: 0.3em; }
+.rich-lines li::marker, .pkg-bullets > li::marker { color: var(--color-amber); }
+.pkg-bullets > li { line-height: 1.65; }
+.pkg-bullets > li + li { margin-top: 1.1rem; }

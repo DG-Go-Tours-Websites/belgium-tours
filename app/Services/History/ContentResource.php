@@ -44,7 +44,7 @@ class ContentResource extends ModelResource
         foreach ($this->fields() as $f) {
             $labels[$f['name']] = $f['history_label'] ?? preg_replace('/\s*\(.*$/', '', $f['label']);
             if ($f['type'] === 'image') {
-                $labels[$f['alt']] = 'Photo description';
+                $labels[$f['alt']] = $f['name'] === 'image' ? 'Photo description' : $labels[$f['name']].' description';
             }
         }
 
@@ -75,6 +75,14 @@ class ContentResource extends ModelResource
     public function usable(array &$version): array
     {
         $warnings = $this->checkImages($version, array_column($this->fields('image'), 'name'));
+        foreach ($this->fields('gallery') as $f) {
+            $photos = (array) ($version[$f['name']] ?? []);
+            $kept = array_values(array_filter($photos, fn ($p) => self::imageExists($p['image'])));
+            if ($missing = count($photos) - count($kept)) {
+                $warnings[$f['name']] = "$missing gallery photo(s) no longer exist and will be left out.";
+                $version[$f['name']] = $kept;
+            }
+        }
         foreach ($this->fields('relation') as $f) {
             $warnings += $this->checkLinks($version, $f['name'], Package::class, 'tour(s)');
         }
@@ -85,13 +93,19 @@ class ContentResource extends ModelResource
     protected function apply(Model $record, array $data, array $chosen): void
     {
         $images = array_column($this->fields('image'), 'name');
-        $valid = Validator::make($data, Arr::except($this->screen->screenRules($record), $images))->validate();
+        $skip = $images;
+        foreach (array_column($this->fields('gallery'), 'name') as $gallery) {
+            array_push($skip, $gallery, "$gallery.*.file", "$gallery.*.image", "$gallery.*.alt");
+        }
+        $valid = Validator::make($data, Arr::except($this->screen->screenRules($record), $skip))->validate();
 
         foreach ($this->fields() as $f) {
             $name = $f['name'];
             if ($f['type'] === 'image') {
                 $valid[$name] = $data[$name] ?? null;
                 $valid[$f['alt']] = $data[$f['alt']] ?? null;
+            } elseif ($f['type'] === 'gallery') {
+                $valid[$name] = ($data[$name] ?? null) ?: null;
             } elseif ($f['type'] === 'rich') {
                 $valid[$name] = Html::clean($data[$name] ?? null);
             } elseif ($f['type'] === 'checkbox') {

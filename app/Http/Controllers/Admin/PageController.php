@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Services\ImageService;
 use App\Support\HomeContent;
 use App\Support\Html;
+use App\Support\PlaceContent;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -49,7 +50,7 @@ class PageController extends Controller
             'content' => ['nullable', 'array'],
             'content.*' => ['nullable', 'string', 'max:1000'],
             // A page of this site (/packages, #quiz) or a full web, email or phone address; nothing like javascript:
-            'content.hero_button_link' => ['nullable', 'string', 'max:300', 'regex:~^(/(?!/)|#|https?://|mailto:|tel:)\S*$~'],
+            'content.hero_button_link' => ['nullable', 'string', 'max:300', PlaceContent::LINK_RULE],
             'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
         ];
     }
@@ -148,6 +149,11 @@ class PageController extends Controller
         }
         if (isset($data['content'])) {
             $page->content = array_merge($page->content ?? [], $data['content']);
+        }
+        if ($request->boolean('hero_image_remove') && ! $request->hasFile('hero_image')) {
+            $content = $page->content ?? [];
+            unset($content['hero_image'], $content['hero_image_alt']);
+            $page->content = $content ?: null;
         }
         if ($request->hasFile('hero_image')) {
             $page->content = array_merge($page->content ?? [], ['hero_image' => $images->store($request->file('hero_image'), $request->input('content.hero_image_alt'))->path]);

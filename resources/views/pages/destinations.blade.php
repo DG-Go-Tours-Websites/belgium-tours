@@ -17,11 +17,13 @@
 @endpush
 
 @section('content')
+@php $d = \App\Support\PlaceContent::OVERVIEW['destinations']; @endphp
 @include('partials.quiz-hero', [
-    'heroTitle' => $page->block('hero_headline', 'Destinations worth *slowing down* for'),
-    'heroText' => $page->block('hero_sub', 'Five things to build a Belgium trip around. Pick one and we will show you the tours that go there.'),
-    'heroImage' => $page->block('hero_image', 'images/photos/bruges-market'),
-    'heroAlt' => $page->block('hero_image_alt', 'The Belfry on the Market Square in Bruges at dusk'),
+    'heroTitle' => $page->block('hero_headline', $d['hero_headline']),
+    'heroText' => $page->block('hero_sub', $d['hero_sub']),
+    'heroImage' => $page->block('hero_image', $d['hero_image']),
+    'heroAlt' => $page->block('hero_image_alt', $d['hero_image_alt']),
+    'heroButton' => [$page->block('hero_button_label'), $page->block('hero_button_link')],
     'crumb' => 'Destinations',
     'heroTwoLines' => true,
     'heroAccents' => true,
@@ -63,5 +65,5 @@
     </div>
 </section>
 
-@include('partials.closing-band', ['label' => 'Your Belgium trip', 'heading' => 'Not sure which *destination* suits you?', 'modalType' => ''])
+@include('partials.closing-band', ['label' => $page->block('cta_label', $d['cta_label']), 'heading' => $page->block('cta_heading', $d['cta_heading']), 'text' => $page->block('cta_text', \App\Support\PlaceContent::CTA_TEXT), 'modalType' => ''])
 @endsection

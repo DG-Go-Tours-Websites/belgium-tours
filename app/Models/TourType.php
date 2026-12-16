@@ -10,11 +10,11 @@ class TourType extends Model
 {
     use Trashable;
 
-    protected $fillable = ['name', 'tab_label', 'slug', 'headline', 'summary', 'menu_text', 'intro', 'seo_title', 'meta_description', 'image', 'image_alt', 'sort', 'active'];
+    protected $fillable = ['name', 'tab_label', 'slug', 'headline', 'summary', 'menu_text', 'intro', 'seo_title', 'meta_description', 'image', 'image_alt', 'sort', 'active', 'intro_heading', 'intro_body', 'checklist', 'intro_image', 'intro_image_alt', ...\App\Support\PlaceContent::COLUMNS];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'checklist' => 'array', 'gallery' => 'array'];
     }
 
     public function packages(): HasMany

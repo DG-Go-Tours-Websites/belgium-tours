@@ -19,6 +19,9 @@ class PackageController extends Controller
 {
     public const MESSAGES = [
         'existing.*.alt.required' => 'Every gallery photo needs a description (alt text).',
+        'highlights.*.title.required_with' => 'Give every highlight a title.',
+        'highlights.*.image_alt.required_with' => 'Describe every highlight photo (alt text).',
+        'itinerary.*.image_alt.required_with' => 'Describe every day photo (alt text).',
         'original_price.gt' => 'The original price must be higher than the current (From) price, otherwise it would not look like a reduction.',
     ];
 
@@ -51,9 +54,15 @@ class PackageController extends Controller
 
     public function update(Request $request, Package $package, ImageService $images)
     {
-        app(History::class)->track('package', $package, fn () => $this->persist($request, $package, $images));
+        // Always return to this package's edit screen (saved or not), never to wherever the browser says it came from
+        $edit = route('admin.packages.edit', $package);
+        try {
+            app(History::class)->track('package', $package, fn () => $this->persist($request, $package, $images));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e->redirectTo($edit);
+        }
 
-        return back()->with('status', 'Package saved.');
+        return redirect($edit)->with('status', 'Package saved.');
     }
 
     public function destroy(Package $package)
@@ -132,6 +141,13 @@ class PackageController extends Controller
         return $slug;
     }
 
+    /** Rows with something in one of the $needs fields, keeping only the filled $keep fields. */
+    private static function rows(array $rows, array $needs, array $keep): ?array
+    {
+        return collect($rows)->filter(fn ($r) => collect($needs)->contains(fn ($k) => filled($r[$k] ?? null)))
+            ->map(fn ($r) => array_filter(\Illuminate\Support\Arr::only($r, $keep), fn ($v) => filled($v)))->values()->all() ?: null;
+    }
+
     /** Split a textarea into trimmed non-empty lines. */
     private static function lines(?string $text): array
     {
@@ -140,6 +156,10 @@ class PackageController extends Controller
 
     private function persist(Request $request, Package $package, ImageService $images): void
     {
+        // A day's bullet points are typed one per line
+        if (is_array($days = $request->input('itinerary'))) {
+            $request->merge(['itinerary' => array_map(fn ($d) => is_string($d['points'] ?? null) ? ['points' => self::lines($d['points'])] + $d : $d, $days)]);
+        }
         $data = $request->validate(self::rules($package, $request->filled('price_from')), self::MESSAGES);
 
         // A new hero photo needs alt text, and so does every new gallery photo.
@@ -152,7 +172,21 @@ class PackageController extends Controller
             }
         }
 
+        foreach (['highlights', 'itinerary'] as $list) {
+            foreach ($data[$list] ?? [] as $i => $row) {
+                if ($file = $request->file("$list.$i.file")) {
+                    $data[$list][$i]['image'] = $images->store($file, $row['image_alt'])->path;
+                }
+            }
+        }
+
         $attributes = self::attributes($data);
+        // The marker is added by the script: a form without these lists never wipes them
+        foreach (['highlights', 'itinerary'] as $list) {
+            if (! $request->has($list.'_present') && ! $request->has($list)) {
+                unset($attributes[$list]);
+            }
+        }
         $attributes['slug'] = $attributes['slug'] ?: ($package->exists ? $package->slug : $this->uniqueSlug(Str::slug($data['title'])));
         // The lists only offer live items: a link to one in Trash is kept, so it comes back with the item.
         foreach (['tour_type_id' => 'tourType', 'destination_id' => 'destination'] as $field => $relation) {
@@ -194,6 +228,10 @@ class PackageController extends Controller
     /** The form's rules, shared with "Restore this version". */
     public static function rules(Package $package, bool $hasPrice): array
     {
+        $image = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'];
+        // Only a photo these rows already show can be kept
+        $kept = fn (?array $rows) => ['nullable', 'string', Rule::in(array_filter(array_map(fn ($r) => is_array($r) ? ($r['image'] ?? null) : null, $rows ?? [])))];
+
         return [
             'title' => ['required', 'string', 'max:160'],
             'slug' => ['nullable', 'alpha_dash', 'max:160', Rule::unique('packages', 'slug')->ignore($package->id)],
@@ -206,10 +244,19 @@ class PackageController extends Controller
             'route' => ['nullable', 'string', 'max:160'],
             'summary' => ['nullable', 'string', 'max:600'],
             'description' => ['nullable', 'string'],
-            'highlights' => ['nullable', 'string'],
+            'highlight_style' => ['nullable', 'in:cards,bullets'],
+            'highlights' => ['nullable', 'array', 'max:20'],
+            'highlights.*.title' => ['nullable', 'string', 'max:300', 'required_with:highlights.*.text,highlights.*.file,highlights.*.image'],
+            'highlights.*.text' => ['nullable', 'string', 'max:1000'],
+            'highlights.*.file' => $image,
+            'highlights.*.image' => $kept($package->highlights),
+            'highlights.*.image_alt' => ['nullable', 'string', 'max:200', 'required_with:highlights.*.file,highlights.*.image'],
             'inclusions' => ['nullable', 'string'],
             'exclusions' => ['nullable', 'string'],
-            'itinerary' => ['nullable', 'array'],
+            'itinerary' => ['nullable', 'array', 'max:40'],
+            'itinerary.*.file' => $image,
+            'itinerary.*.image' => $kept($package->itinerary),
+            'itinerary.*.image_alt' => ['nullable', 'string', 'max:200', 'required_with:itinerary.*.file,itinerary.*.image'],
             'itinerary.*.title' => ['nullable', 'string', 'max:160'],
             'itinerary.*.text' => ['nullable', 'string', 'max:3000'],
             'itinerary.*.points' => ['nullable', 'array'],
@@ -249,10 +296,12 @@ class PackageController extends Controller
             'route' => $data['route'] ?? null,
             'summary' => $data['summary'] ?? null,
             'description' => Html::clean($data['description'] ?? null),
-            'highlights' => self::lines($data['highlights'] ?? '') ?: null,
+            'highlights' => self::rows($data['highlights'] ?? [], ['title'], ['title', 'text', 'image', 'image_alt']),
             'inclusions' => self::lines($data['inclusions'] ?? '') ?: null,
             'exclusions' => self::lines($data['exclusions'] ?? '') ?: null,
-            'itinerary' => collect($data['itinerary'] ?? [])->filter(fn ($r) => filled($r['title'] ?? null) || filled($r['text'] ?? null))->values()->all() ?: null,
+            // A form without the choice leaves the saved one alone
+            ...(isset($data['highlight_style']) ? ['highlight_style' => $data['highlight_style']] : []),
+            'itinerary' => self::rows($data['itinerary'] ?? [], ['title', 'text', 'image'], ['title', 'text', 'points', 'image', 'image_alt']),
             'faqs' => collect($data['faqs'] ?? [])->filter(fn ($r) => filled($r['question'] ?? null) && filled($r['answer'] ?? null))->values()->all() ?: null,
             'seo_title' => $data['seo_title'] ?? null,
             'meta_description' => $data['meta_description'] ?? null,

@@ -27,7 +27,7 @@ class PackageResource extends ModelResource
     protected function labels(): array
     {
         return [
-            'price_from' => 'From price', 'tour_type_id' => 'Tour type', 'destination_id' => 'Region', 'faqs' => 'FAQs',
+            'price_from' => 'From price', 'tour_type_id' => 'Tour type', 'destination_id' => 'Region', 'faqs' => 'FAQs', 'highlight_style' => 'Highlights display style',
             'experience_ids' => 'Destinations', 'travel_style_ids' => 'Travel styles', 'hero_image' => 'Hero photo',
             'hero_image_alt' => 'Hero photo description', 'is_published' => 'Published', 'is_featured' => 'Featured', 'noindex' => 'Hidden from Google',
         ];
@@ -52,6 +52,15 @@ class PackageResource extends ModelResource
         $warnings += $this->checkLinks($version, 'experience_ids', Experience::class, 'destination(s)');
         $warnings += $this->checkLinks($version, 'travel_style_ids', TravelStyle::class, 'travel style(s)');
 
+        foreach (['highlights' => 'highlight', 'itinerary' => 'day'] as $list => $what) {
+            foreach ((array) ($version[$list] ?? []) as $i => $row) {
+                if (is_array($row) && ! empty($row['image']) && ! self::imageExists($row['image'])) {
+                    unset($version[$list][$i]['image'], $version[$list][$i]['image_alt']);
+                    $warnings[$list] = "A $what photo of this version no longer exists and will be left out.";
+                }
+            }
+        }
+
         foreach (['tour_type_id' => [TourType::class, 'tour type'], 'destination_id' => [Destination::class, 'region']] as $field => [$model, $what]) {
             if (! empty($version[$field]) && ! $model::whereKey($version[$field])->exists()) {
                 $warnings[$field] = "The $what of this version no longer exists (or is in Trash). The current one will be kept.";
@@ -73,14 +82,18 @@ class PackageResource extends ModelResource
     {
         /** @var Package $record */
         $input = $data;
-        foreach (['highlights', 'inclusions', 'exclusions'] as $list) {
+        foreach (['inclusions', 'exclusions'] as $list) {
             $input[$list] = implode("\n", (array) ($data[$list] ?? []));
         }
+        $input['highlights'] = Package::highlightRows((array) ($data['highlights'] ?? []));
         $input['itinerary'] = (array) ($data['itinerary'] ?? []);
         $input['faqs'] = (array) ($data['faqs'] ?? []);
 
         $rules = PackageController::rules($record, filled($input['price_from'] ?? null));
         unset($rules['hero_image'], $rules['social_image'], $rules['new_images.*.file'], $rules['new_images.*.alt'], $rules['existing.*.alt'], $rules['existing.*.sort']);
+        unset($rules['highlights.*.file'], $rules['itinerary.*.file']);
+        // Photos of an older version need not be on the package today (their files were checked above)
+        $rules['highlights.*.image'] = $rules['itinerary.*.image'] = ['nullable', 'string', 'max:255'];
         $rules['gallery.*.alt'] = ['required', 'string', 'max:200'];
         $valid = Validator::make($input, $rules, PackageController::MESSAGES)->validate();
 

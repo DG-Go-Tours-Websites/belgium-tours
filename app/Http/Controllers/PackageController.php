@@ -67,10 +67,16 @@ class PackageController extends Controller
         }
 
         // One image per highlight and per day
-        $highlights = array_values((array) $package->highlights);
+        $highlights = $package->highlightItems();
         $days = array_values((array) $package->itinerary);
-        $highlightImages = PlaceImages::forPackage($package, $highlights);
-        $dayImages = PlaceImages::forPackage($package, array_map(fn ($d) => ($d['title'] ?? '').' '.($d['text'] ?? ''), $days));
+        // A photo uploaded for the item wins; otherwise one is picked automatically
+        $pictures = fn (array $rows) => array_map(
+            fn ($row, $auto) => empty($row['image']) ? $auto : ['base' => $row['image'], 'alt' => (string) ($row['image_alt'] ?? '')],
+            $rows,
+            PlaceImages::forPackage($package, array_map(fn ($r) => ($r['title'] ?? '').' '.($r['text'] ?? ''), $rows)),
+        );
+        $highlightImages = $pictures($highlights);
+        $dayImages = $pictures($days);
 
         return view('pages.package', [
             'package' => $package, 'related' => $related,

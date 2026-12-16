@@ -50,7 +50,7 @@ class HistoryTest extends TestCase
             'title' => $p->title, 'slug' => $p->slug, 'tour_type_id' => $p->tour_type_id, 'destination_id' => $p->destination_id,
             'nights' => $p->nights, 'price_from' => $p->price_from, 'original_price' => $p->original_price, 'currency' => $p->currency,
             'route' => $p->route, 'summary' => $p->summary, 'description' => $p->description,
-            'highlights' => implode("\n", (array) $p->highlights), 'inclusions' => implode("\n", (array) $p->inclusions), 'exclusions' => implode("\n", (array) $p->exclusions),
+            'highlights' => $p->highlightItems(), 'inclusions' => implode("\n", (array) $p->inclusions), 'exclusions' => implode("\n", (array) $p->exclusions),
             'itinerary' => $p->itinerary, 'faqs' => $p->faqs, 'sort' => $p->sort,
             'is_published' => $p->is_published, 'is_featured' => $p->is_featured, 'noindex' => $p->noindex,
             'experience_ids' => $p->experiences()->pluck('experiences.id')->all(),

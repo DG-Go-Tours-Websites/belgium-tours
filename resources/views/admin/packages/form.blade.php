@@ -4,7 +4,6 @@
 
 @section('content')
 @php
-    $hl = implode("\n", $package->highlights ?? []);
     $inc = implode("\n", $package->inclusions ?? []);
     $exc = implode("\n", $package->exclusions ?? []);
 @endphp
@@ -56,23 +55,23 @@
     <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
         <h2 class="text-xl">Content</h2>
         <x-admin.rich name="description" label="Full description" :value="$package->description" />
-        <x-admin.textarea name="highlights" label="Highlights (one per line)" :value="$hl" :rows="5" />
         <div class="grid gap-4 sm:grid-cols-2">
             <x-admin.textarea name="inclusions" label="What is included (one per line)" :value="$inc" :rows="6" />
             <x-admin.textarea name="exclusions" label="What is not included (one per line)" :value="$exc" :rows="6" />
         </div>
     </section>
 
-    <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card" x-data="{ rows: @js(old('itinerary', $package->itinerary ?: [['title' => '', 'text' => '']])) }">
+    <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
+        <h2 class="text-xl">Tour highlights</h2>
+        <p class="text-sm text-slate">The numbered list on the package page. The first three titles also show when pointing at the package card. In Cards style, an item without your own photo gets a matching one; the Bullet list shows only your own photos. Add a few photos at a time.</p>
+        <x-admin.select name="highlight_style" label="Display style on the package page" :options="['cards' => 'Cards (numbered, one opens at a time)', 'bullets' => 'Bullet list']" :value="$package->highlight_style ?: 'cards'" />
+        <x-admin.items name="highlights" noun="highlight" :max="20" :value="$package->highlightItems()" />
+    </section>
+
+    <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
         <h2 class="text-xl">Day-by-day itinerary</h2>
-        <template x-for="(row, i) in rows" :key="i">
-            <div class="space-y-2 rounded-xl border-2 border-slate/20 p-3">
-                <label class="block text-sm font-semibold">Day title<input :name="`itinerary[${i}][title]`" x-model="row.title" class="mt-1 block min-h-11 w-full rounded-xl border-2 border-slate/30 px-3"></label>
-                <label class="block text-sm font-semibold">What happens<textarea :name="`itinerary[${i}][text]`" x-model="row.text" rows="3" class="mt-1 block w-full rounded-xl border-2 border-slate/30 px-3 py-2"></textarea></label>
-                <button type="button" class="text-sm font-semibold text-red-800 underline" @click="rows.splice(i, 1)">Remove day</button>
-            </div>
-        </template>
-        <x-button type="button" variant="sky" size="sm" @click="rows.push({ title: '', text: '' })">Add a day</x-button>
+        <p class="text-sm text-slate">Days are numbered in the order shown. Without your own photo, a matching one is chosen automatically. Add a few photos at a time.</p>
+        <x-admin.items name="itinerary" noun="day" :max="40" :points="true" :value="$package->itinerary" />
     </section>
 
     <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card" x-data="{ rows: @js(old('faqs', $package->faqs ?: [])) }">

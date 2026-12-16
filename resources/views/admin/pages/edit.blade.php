@@ -12,19 +12,25 @@
         @if($page->slug === 'terms' || $page->slug === 'privacy')<p class="rounded-lg bg-amber/30 p-3 text-sm">Type [Company Name] anywhere and it becomes your legal company name. If you change the legal wording, also bump the terms version in config/gotour.php so new enquiries record which version they agreed to.</p>@endif
     </section>
 
-    @if(in_array($page->slug, ['about', 'contact', 'destinations', 'team', 'testimonials', 'faqs'], true))
+    @if(in_array($page->slug, ['about', 'contact', 'tours', 'destinations', 'travel-styles', 'team', 'testimonials', 'faqs'], true))
+        @php $d = \App\Support\PlaceContent::OVERVIEW[$page->slug] ?? null; @endphp
         <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
             <h2 class="text-xl">Banner at the top of the page</h2>
-            @if(in_array($page->slug, ['about', 'destinations', 'team', 'testimonials', 'faqs'], true))<x-admin.input name="content[hero_headline]" label="Headline (put *asterisks* round the accent words)" :value="$page->block('hero_headline')" />@endif
+            @if($page->slug !== 'contact')<x-admin.input name="content[hero_headline]" label="Headline (put *asterisks* round the accent words)" :value="$page->block('hero_headline')" :help="$d ? 'Blank uses: '.$d['hero_headline'] : null" />@endif
             <x-admin.textarea name="content[hero_sub]" label="Short description under the heading" :value="$page->block('hero_sub')" :rows="2" help="Blank uses the standard wording." />
             <div class="space-y-2 rounded-xl border-2 border-dashed border-slate/30 p-4">
-                <p class="text-sm font-semibold">Banner photo</p>
-                @php $heroBase = $page->block('hero_image', \App\Support\InfoPages::BANNERS[$page->slug][0] ?? 'images/photos/bruges-market'); @endphp
+                <p class="text-sm font-semibold">{{ $d ? 'Hero section image' : 'Banner photo' }}</p>
+                @php $heroBase = $page->block('hero_image', $d['hero_image'] ?? \App\Support\InfoPages::BANNERS[$page->slug][0] ?? 'images/photos/bruges-market'); @endphp
                 <x-photo :base="$heroBase" :alt="$page->block('hero_image_alt')" sizes="240px" class="h-32 w-48 rounded-xl" />
+                @if($page->block('hero_image'))<label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="hero_image_remove" value="1" class="accent-ink"> Remove this photo and use the standard one</label>@endif
                 <input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp" class="block text-sm">
                 <x-admin.input name="content[hero_image_alt]" label="Describe the photo (alt text, required with a new photo)" :value="$page->block('hero_image_alt')" />
                 <p class="text-xs text-slate">Wide photos work best. Free-licence or your own photos only.</p>
             </div>
+            @if($d)
+                <x-admin.input name="content[hero_button_label]" label="Hero button text" :value="$page->block('hero_button_label')" help="Leave blank for no button." />
+                <x-admin.input name="content[hero_button_link]" label="Hero button link" :value="$page->block('hero_button_link')" help="For example /packages. Blank opens the quote popup." />
+            @endif
         </section>
     @endif
 
@@ -32,6 +38,15 @@
         <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
             <h2 class="text-xl">Section with the cards</h2>
             <x-admin.input name="content[cards_heading]" label="Headline (put *asterisks* round the accent words)" :value="$page->block('cards_heading')" />
+        </section>
+    @endif
+
+    @if($d = \App\Support\PlaceContent::OVERVIEW[$page->slug] ?? null)
+        <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
+            <h2 class="text-xl">Closing band</h2>
+            <x-admin.input name="content[cta_label]" label="Small label" :value="$page->block('cta_label')" :help="'Blank uses: '.$d['cta_label']" />
+            <x-admin.input name="content[cta_heading]" label="Closing headline (put *asterisks* round the accent words)" :value="$page->block('cta_heading')" :help="'Blank uses: '.$d['cta_heading']" />
+            <x-admin.textarea name="content[cta_text]" label="Closing text" :value="$page->block('cta_text')" :rows="2" help="Blank uses the standard wording." />
         </section>
     @endif
 

@@ -91,12 +91,12 @@ class AdminTest extends TestCase
 
         $this->post('/admin/packages', [
             'title' => 'Test Trip', 'nights' => 5, 'currency' => 'EUR', 'price_from' => '1200',
-            'is_published' => '1', 'highlights' => "One\nTwo", 'description' => '<p>Hi<script>alert(1)</script></p>',
+            'is_published' => '1', 'highlights' => [['title' => 'One'], ['title' => 'Two'], ['title' => '']], 'description' => '<p>Hi<script>alert(1)</script></p>',
             'itinerary' => [['title' => 'Day 1', 'text' => 'Arrive'], ['title' => '', 'text' => '']],
         ])->assertRedirect();
 
         $p = Package::where('slug', 'test-trip')->firstOrFail();
-        $this->assertSame(['One', 'Two'], $p->highlights);
+        $this->assertSame(['One', 'Two'], array_column($p->highlights, 'title'));
         $this->assertCount(1, $p->itinerary);
         $this->assertStringNotContainsString('<script', $p->description);
         $this->get('/packages/test-trip')->assertOk()->assertSee('From €1,200');

@@ -11,11 +11,11 @@ class TravelStyle extends Model
 {
     use Trashable;
 
-    protected $fillable = ['name', 'hero_title', 'intro_heading', 'slug', 'description', 'intro', 'checklist', 'intro_image', 'intro_image_alt', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active'];
+    protected $fillable = ['name', 'hero_title', 'intro_heading', 'slug', 'description', 'intro', 'checklist', 'intro_image', 'intro_image_alt', 'image', 'image_alt', 'image_focus', 'seo_title', 'meta_description', 'sort', 'active', 'hero_text', ...\App\Support\PlaceContent::COLUMNS];
 
     protected function casts(): array
     {
-        return ['active' => 'boolean', 'checklist' => 'array'];
+        return ['active' => 'boolean', 'checklist' => 'array', 'gallery' => 'array'];
     }
 
     public function packages(): BelongsToMany
