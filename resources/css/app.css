@@ -79,6 +79,30 @@
 .hero-slide-1 { animation-delay: -1.44s; --kb-x: -2.5%; --kb-y: -1.5%; }
 .hero-slide-2 { animation-delay: 4.56s;  --kb-x: 2.5%;  --kb-y: -1%; }
 .hero-slide-3 { animation-delay: 10.56s; --kb-x: -1.5%; --kb-y: 2%; }
+.hero-slide-4 { animation-delay: 16.56s; --kb-x: 2%;    --kb-y: 1.5%; }
+.hero-slide-5 { animation-delay: 22.56s; --kb-x: -2%;   --kb-y: -1%; }
+/* The number of slides is set in Admin > Pages > Home. Every slide keeps the same 6s turn; the cycle and its keyframes follow the count. */
+.hero-slides[data-count='2'] .hero-slide { animation-duration: 12s; animation-name: hero-kenburns-2; }
+.hero-slides[data-count='4'] .hero-slide { animation-duration: 24s; animation-name: hero-kenburns-4; }
+.hero-slides[data-count='5'] .hero-slide { animation-duration: 30s; animation-name: hero-kenburns-5; }
+@keyframes hero-kenburns-2 {
+    0%   { opacity: 0; transform: scale(1) translate(0, 0); }
+    12%  { opacity: 1; }
+    49.5% { opacity: 1; }
+    61.5%, 100% { opacity: 0; transform: scale(1.14) translate(var(--kb-x), var(--kb-y)); }
+}
+@keyframes hero-kenburns-4 {
+    0%   { opacity: 0; transform: scale(1) translate(0, 0); }
+    6%   { opacity: 1; }
+    24.75% { opacity: 1; }
+    30.75%, 100% { opacity: 0; transform: scale(1.14) translate(var(--kb-x), var(--kb-y)); }
+}
+@keyframes hero-kenburns-5 {
+    0%   { opacity: 0; transform: scale(1) translate(0, 0); }
+    4.8% { opacity: 1; }
+    19.8% { opacity: 1; }
+    24.6%, 100% { opacity: 0; transform: scale(1.14) translate(var(--kb-x), var(--kb-y)); }
+}
 @keyframes hero-kenburns {
     0%   { opacity: 0; transform: scale(1) translate(0, 0); }
     8%   { opacity: 1; }
@@ -96,10 +120,70 @@
     to   { transform: scale(1.14) translate(-2.5%, -1.5%); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hero-slide { animation: none; will-change: auto; }
+    .hero-slide, .hero-slides[data-count] .hero-slide { animation: none; will-change: auto; }
     .hero-slide-1 { opacity: 1; }
     .hero-single { animation: none; will-change: auto; }
 }
+
+/* ------------------------------------------------------------------
+   Home gallery: six square-cornered tiles in a staggered grid. From lg three columns: short/tall, tall/short, short/tall
+   (heights 219 and 312 to a 367 width, 12px gaps). The row tracks 219 / 81 / 219 give exactly those two heights.
+   Below lg two columns, ending with a level row.
+   ------------------------------------------------------------------ */
+.gal-grid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 219fr) minmax(0, 81fr) minmax(0, 219fr) minmax(0, 219fr);
+    aspect-ratio: 746 / 774;
+}
+.gal-tile { position: relative; min-height: 0; }
+.gal-tile:nth-child(1) { grid-area: 1 / 1; }
+.gal-tile:nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
+.gal-tile:nth-child(3) { grid-area: 2 / 1 / 4 / 2; }
+.gal-tile:nth-child(4) { grid-area: 3 / 2; }
+.gal-tile:nth-child(5) { grid-area: 4 / 1; }
+.gal-tile:nth-child(6) { grid-area: 4 / 2; }
+@media (min-width: 640px) { .gal-grid { gap: 12px; } }
+@media (min-width: 1024px) {
+    .gal-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: minmax(0, 219fr) minmax(0, 81fr) minmax(0, 219fr);
+        aspect-ratio: 1125 / 543;
+    }
+    .gal-tile:nth-child(1) { grid-area: 1 / 1; }
+    .gal-tile:nth-child(2) { grid-area: 1 / 2 / 3 / 3; }
+    .gal-tile:nth-child(3) { grid-area: 1 / 3; }
+    .gal-tile:nth-child(4) { grid-area: 2 / 1 / 4 / 2; }
+    .gal-tile:nth-child(5) { grid-area: 3 / 2; }
+    .gal-tile:nth-child(6) { grid-area: 2 / 3 / 4 / 4; }
+}
+.gal-link { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--color-ink); }
+.gal-link:focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; }
+.gal-cap {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 2.5rem 0.75rem 0.75rem;
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-ink) 82%, transparent), color-mix(in srgb, var(--color-ink) 45%, transparent) 45%, transparent);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+.gal-cap > span { display: block; transform: translateY(8px); transition: transform 0.35s ease; }
+.gal-link:hover .gal-cap, .gal-link:focus-visible .gal-cap { opacity: 1; }
+.gal-link:hover .gal-cap > span, .gal-link:focus-visible .gal-cap > span { transform: none; }
+/* No hover on touch screens: the names are always there */
+@media (hover: none) {
+    .gal-cap { opacity: 1; }
+    .gal-cap > span { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .gal-cap, .gal-cap > span { transition: none; } }
 
 /* ------------------------------------------------------------------
    "The Journey Never Ends" (home). Interactive Belgium map: partials/journey-map.blade.php + Alpine journeyMap in app.js.
@@ -419,7 +503,7 @@
 }
 
 /* Without JavaScript the hero shows its first photo only (slides 2 and 3 are filled in by app.js after the page has loaded). */
-html:not(.js) .hero-slide { animation: none; }
+html:not(.js) .hero-slide, html:not(.js) .hero-slides[data-count] .hero-slide { animation: none; }
 html:not(.js) .hero-slide-1 { opacity: 1; }
-html:not(.js) .hero-slide-2, html:not(.js) .hero-slide-3 { display: none; }
+html:not(.js) .hero-slide:not(.hero-slide-1) { display: none; }
 html:not(.js) .hero-single { animation: none; }

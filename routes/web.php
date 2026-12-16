@@ -38,6 +38,11 @@ Route::get('/thank-you', [PageController::class, 'thankYou'])->name('thank-you')
 
 Route::post('/enquiry', [EnquiryController::class, 'store'])->middleware('throttle:enquiry')->name('enquiry.store');
 
+// Uploaded photos, when the web server cannot serve them itself (see UploadController). No session or cookies for files.
+Route::get('/storage/{folder}/{file}', \App\Http\Controllers\UploadController::class)
+    ->where(['folder' => 'uploads|branding', 'file' => '[A-Za-z0-9_-]+\.(webp|png|jpe?g|ico)'])
+    ->withoutMiddleware('web')->name('uploads.show');
+
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 

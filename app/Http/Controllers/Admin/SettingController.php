@@ -75,8 +75,7 @@ class SettingController extends Controller
         foreach (['logo' => 'branding', 'favicon' => 'branding'] as $field => $dir) {
             if ($request->hasFile($field)) {
                 $file = $request->file($field);
-                $path = $file->storeAs($dir, $field.'-'.time().'.'.$file->extension(), 'public');
-                Setting::put($field, 'storage/'.$path);
+                Setting::put($field, $images->keep($file, $dir, $field));
             } elseif ($request->boolean($field.'_remove')) {
                 Setting::put($field, null);
             }

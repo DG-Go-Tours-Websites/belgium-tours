@@ -17,7 +17,8 @@
         </div>
         <div class="mt-12 grid gap-6 lg:grid-cols-[1fr_1.1fr]">
             <div class="relative min-h-[20rem] overflow-hidden">
-                <x-photo base="images/photos/gravensteen" alt="" :widths="[480, 800, 1280]" sizes="(min-width:1024px) 45vw, 92vw" fetchpriority="low" :ratio="[1600, 1044]" class="absolute inset-0 size-full" />
+                @php [$wcuImage, $wcuAlt] = \App\Support\HomeContent::image('wcu_image'); @endphp
+                <x-photo :base="$wcuImage" :alt="$wcuAlt" :widths="[480, 800, 1280]" sizes="(min-width:1024px) 45vw, 92vw" fetchpriority="low" :ratio="[1600, 1044]" class="absolute inset-0 size-full" />
             </div>
             {{-- Phones: a swipeable scroll-snap carousel (one card at a time, the next card peeks 20px in from the right) with pill dots like the package carousels; from sm up the 2x2 grid is unchanged --}}
             <div class="min-w-0" x-data="pageCarousel()">

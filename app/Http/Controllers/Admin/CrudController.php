@@ -85,14 +85,14 @@ abstract class CrudController extends Controller
 
     public function store(Request $request, ImageService $images)
     {
-        app(History::class)->track($this->historyType(), null, function () use ($request, $images) {
-            $record = new $this->model;
+        $record = new $this->model;
+        app(History::class)->track($this->historyType(), null, function () use ($request, $record, $images) {
             $this->save($request, $record, $images);
 
             return $record;
         });
 
-        return redirect()->route($this->routeBase.'.index')->with('status', $this->config()['singular'].' added.');
+        return redirect()->route($this->routeBase.'.edit', $record)->with('status', $this->config()['singular'].' added.');
     }
 
     public function edit(Request $request)
@@ -107,7 +107,7 @@ abstract class CrudController extends Controller
         $record = $this->resolveRecord($request);
         app(History::class)->track($this->historyType(), $record, fn () => $this->save($request, $record, $images));
 
-        return redirect()->route($this->routeBase.'.index')->with('status', $this->config()['singular'].' saved.');
+        return redirect()->route($this->routeBase.'.edit', $record)->with('status', $this->config()['singular'].' saved.');
     }
 
     public function destroy(Request $request)

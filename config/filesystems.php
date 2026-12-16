@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off on purpose: it claims /storage/*, which belongs to the public uploads (routes/web.php)
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

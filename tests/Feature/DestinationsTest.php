@@ -171,7 +171,7 @@ class DestinationsTest extends TestCase
         $this->get('/admin/experiences')->assertOk()->assertSee('Bruges');
         $this->get('/admin/experiences/create')->assertOk();
 
-        $this->post('/admin/experiences', ['name' => 'Mechelen', 'description' => 'A quiet city.', 'image_focus' => '40% 30%', 'sort' => 9, 'active' => '1'])->assertRedirect('/admin/experiences');
+        $this->post('/admin/experiences', ['name' => 'Mechelen', 'description' => 'A quiet city.', 'image_focus' => '40% 30%', 'sort' => 9, 'active' => '1'])->assertRedirectContains('/edit');
         $new = Experience::where('slug', 'mechelen')->firstOrFail();
         $this->assertSame('40% 30%', $new->image_focus);
         $this->get("/admin/experiences/{$new->id}/edit")->assertOk();

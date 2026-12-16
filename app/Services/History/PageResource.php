@@ -4,6 +4,7 @@ namespace App\Services\History;
 
 use App\Http\Controllers\Admin\PageController;
 use App\Models\Page;
+use App\Support\HomeContent;
 use App\Support\Html;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
@@ -28,6 +29,8 @@ class PageResource extends ModelResource
             $field === 'noindex' => 'Hidden from Google',
             $field === 'content.hero_image' => 'Banner photo',
             $field === 'content.hero_image_alt' => 'Banner photo description',
+            (bool) preg_match('/^content\.hero_slide_(\d)_(image|alt)$/', $field, $m) => 'Hero slide '.$m[1].($m[2] === 'image' ? ': photo' : ': description'),
+            (bool) preg_match('/^content\.gallery_(\d)_(image|name)$/', $field, $m) => 'Gallery '.$m[1].($m[2] === 'image' ? ': photo' : ': place name'),
             str_starts_with($field, 'content.') => Str::headline(Str::after($field, 'content.')),
             default => parent::label($field),
         };
@@ -48,7 +51,19 @@ class PageResource extends ModelResource
 
     public function usable(array &$version): array
     {
-        return $this->checkImages($version, ['content.hero_image']);
+        $photos = ['content.hero_image'];
+        foreach (HomeContent::imageKeys() as $key) {
+            $photos[] = 'content.'.$key;
+        }
+        for ($n = 1; $n <= HomeContent::MAX_SLIDES; $n++) {
+            $photos[] = "content.hero_slide_{$n}_image";
+        }
+
+        for ($n = 1; $n <= HomeContent::GALLERY_SIZE; $n++) {
+            $photos[] = "content.gallery_{$n}_image";
+        }
+
+        return $this->checkImages($version, $photos);
     }
 
     protected function apply(Model $record, array $data, array $chosen): void

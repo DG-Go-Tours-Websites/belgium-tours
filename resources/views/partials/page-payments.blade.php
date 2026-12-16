@@ -2,19 +2,19 @@
 {{-- 9b. FIND YOUR STYLE: simple, secure payments (layout copied from the client's reference, wording rewritten for Belgium): centred label, heading and two-line intro,
      four equal square cards (round dark icon, two-line title, centred text), one centred button underneath. The payment wording is placeholder copy until the client confirms how payments work. --}}
 @php
-    $pay = [
-        ['smartphone', 'images/photos/countryside', 'No More Payment Headaches', 'Let each traveler pay securely online, with no more chasing or managing group payments.'],
-        ['shield', 'images/photos/liege-guillemins', 'Secure & Convenient', 'Fast, safe and hassle-free transactions so you can book with complete confidence.'],
-        ['bookmark', 'images/photos/bruges-belfry', 'Instant Booking Confirmation', 'Once your group is finalised, booking is confirmed immediately, with no back and forth.'],
-        ['banknote', 'images/photos/bruges-market', 'Flexible Payment Options', 'Multiple secure payment options available to suit every traveler in your group.'],
-    ];
+    $h = fn ($k) => \App\Support\HomeContent::get($k);
+    $pay = collect(['smartphone', 'shield', 'bookmark', 'banknote'])->map(function ($icon, $i) use ($h) {
+        $n = $i + 1;
+
+        return [$icon, \App\Support\HomeContent::image("pay_{$n}_image")[0], $h("pay_{$n}_title"), $h("pay_{$n}_text")];
+    });
 @endphp
 <section x-ignore data-lazy-alpine class="cv-auto bg-white py-16 sm:py-24" aria-labelledby="ht-pay">
     <div class="container-wide">
         <div class="mx-auto max-w-4xl text-center">
-            @include('partials.ht-eyebrow', ['label' => 'Find your style', 'center' => true])
-            <h2 id="ht-pay" class="mt-5 font-serif text-heading">@heading('Simple, Secure Payments with *No Worries*')</h2>
-            <p class="mx-auto mt-5 max-w-3xl text-lg text-ink">Whether you are traveling with friends, family or colleagues, our flexible group payment options make booking your Belgium trip simple, straightforward and completely hassle-free for everyone involved.</p>
+            @include('partials.ht-eyebrow', ['label' => $h('pay_eyebrow'), 'center' => true])
+            <h2 id="ht-pay" class="mt-5 font-serif text-heading">@heading($h('pay_heading'))</h2>
+            <p class="mx-auto mt-5 max-w-3xl text-lg text-ink">{{ $h('pay_intro') }}</p>
         </div>
         {{-- Phones (below sm): a swipeable scroll-snap carousel, one card at a time with the next card peeking 20px in from the right, and pill dots like the package carousels; from sm up the 2 / 4 column grid is unchanged --}}
         <div class="mt-12 min-w-0" x-data="pageCarousel()">

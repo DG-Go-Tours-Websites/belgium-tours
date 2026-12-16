@@ -51,7 +51,10 @@ The home hero photos (public/images/photos/hero-ypres-*, hero-bouillon-*, hero-d
 
 The two photos in the home page Tailor-made section (public/images/photos/tailor-canal-*, tailor-square-*) were supplied by the client (2026-11-20); source and licence are NOT verified, confirm before relying on them.
 
-## Home hero slideshow (2026-11-25)
+## Home hero slideshow (2026-12-16)
+- public/images/photos/hero-dinant-riverside-*, hero-brussels-grand-place-*, hero-bruges-rozenhoedkaai-*: three 1920x1080 photos supplied by the client (Dinant riverside, Grand Place in Brussels, Bruges canal at the Rozenhoedkaai). Author, source and licence NOT yet confirmed: confirm with the client. They replace the photos below on the home page (the Dinant quay file is still used by the admin sign-in screen).
+
+## Home hero slideshow (2026-11-25, replaced on the home page)
 - public/images/photos/hero-dinant-quay-*, hero-antwerp-markt-*, hero-bruges-markt-*: three 1920x1080 photos supplied by the client (Dinant with the Citadel and the Meuse, Antwerp Grote Markt, Bruges Markt). Author, source and licence NOT yet confirmed (the images look AI-generated or heavily edited, so check the tool's terms and that the landmarks are accurate before launch).
 
 

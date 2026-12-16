@@ -2,7 +2,7 @@
      a solid charcoal title band, a white body with the question centred and light option tiles, and a charcoal footer band with reassurance points. --}}
 <div class="overflow-hidden bg-white text-ink shadow-lift" id="quiz">
     <div class="quiz-band quiz-grad px-6 py-6 text-center sm:px-8">
-        <h2 id="quiz-title" class="font-serif text-xl font-medium leading-snug !text-ink sm:text-[1.55rem]">@heading('Belgium, Tailored to You in 30 Seconds')</h2>
+        <h2 id="quiz-title" class="font-serif text-xl font-medium leading-snug !text-ink sm:text-[1.55rem]">@heading(\App\Support\HomeContent::get('quiz_title'))</h2>
     </div>
 
     <div class="min-h-[19rem] p-5 sm:p-7">

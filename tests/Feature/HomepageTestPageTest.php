@@ -123,13 +123,12 @@ class HomepageTestPageTest extends TestCase
         $this->assertStringContainsString('max-sm:after:w-5', $html, 'a trailing spacer lets the last card scroll fully into view');
     }
 
-    public function test_on_phones_the_destination_cards_become_a_snap_carousel(): void
+    public function test_the_destinations_show_as_a_six_tile_gallery_with_names(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('aria-label="Destinations, swipe to see more"', $html);
-        $this->assertSame(6, substr_count($html, 'max-sm:w-[calc(100%-2rem)] max-sm:shrink-0 max-sm:snap-start sm:p-6'), 'six destination cards, each leaving a 20px peek');
-        $this->assertStringContainsString('sm:gap-6 lg:grid-cols-3', $html, 'the grid from sm up is kept');
-        $this->assertStringContainsString('aria-label="Choose a destination"', $html, 'pagination dots for the phone carousel');
+        $this->assertStringContainsString('class="gal-grid', $html);
+        $this->assertSame(6, substr_count($html, 'class="gal-tile"'));
+        $this->assertSame(6, substr_count($html, 'class="gal-cap"'), 'every tile carries its place name');
     }
 
     public function test_on_phones_the_payment_cards_become_a_snap_carousel_with_dots(): void

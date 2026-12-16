@@ -11,26 +11,20 @@
 @section('footer_view', 'partials.footer-test')
 @section('footer_flush', '1')
 @push('preload')
-    <link rel="preload" as="image" href="{{ asset('images/photos/hero-dinant-quay-1280.webp') }}" imagesrcset="{{ asset('images/photos/hero-dinant-quay-480.webp') }} 480w, {{ asset('images/photos/hero-dinant-quay-800.webp') }} 800w, {{ asset('images/photos/hero-dinant-quay-1280.webp') }} 1280w, {{ asset('images/photos/hero-dinant-quay-1600.webp') }} 1600w" imagesizes="(max-width: 1023px) 110vw, 100vw" fetchpriority="high">
+    @php $first = \App\Support\HomeContent::slides($page)[0]['image']; @endphp
+    <link rel="preload" as="image" href="{{ asset($first.'-1280.webp') }}" imagesrcset="{{ collect([480, 800, 1280, 1600])->map(fn ($w) => asset($first.'-'.$w.'.webp').' '.$w.'w')->implode(', ') }}" imagesizes="(max-width: 1023px) 110vw, 100vw" fetchpriority="high">
 @endpush
 
 @section('content')
 @php
     $c = fn ($k) => $page->block($k);
+    $h = fn ($k) => \App\Support\HomeContent::get($k);
 
-    $headline = \App\Support\Heading::titleCase(trim($c('hero_h1') ?: 'Belgium, planned around you'));
-
-    $trust = array_values(array_filter([
-        ['check', $c('marquee_1') ?: 'Free, no-obligation quote'],
-        ['compass', $c('marquee_2') ?: 'Tailor-made itineraries'],
-        ['car', $c('marquee_3') ?: 'Self drive, chauffeur driven and coach tours'],
-        ['bed', $c('marquee_4') ?: 'Hotels, routes and transfers planned for you'],
-    ], fn ($t) => filled($t[1])));
+    $headline = \App\Support\Heading::titleCase(trim($h('hero_h1')));
+    $slides = \App\Support\HomeContent::slides($page);
 
     $nTours = fn ($n) => $n === 1 ? '1 tour' : $n.' tours';
     $why = trim($c('why_heading') ?: 'Every journey, personally crafted.');
-    $steps = collect([1, 2, 3])->map(fn ($n) => ['title' => $c("step_{$n}_title"), 'text' => $c("step_{$n}_text")])->filter(fn ($s) => $s['title']);
-    $quotes = $testimonials->take(3);
 @endphp
 
 {{-- 1. HERO: photo slideshow; pill, two-line headline with a short accent bar, text and highlights on the left; the quiz card on the right --}}
@@ -39,23 +33,33 @@
     if ($hl2 === null) { $w = explode(' ', $headline); $half = (int) ceil(count($w) / 2); $hl1 = implode(' ', array_slice($w, 0, $half)); $hl2 = implode(' ', array_slice($w, $half)); } else { $hl1 .= ','; }
 @endphp
 <section class="relative isolate -mt-[4.5rem] flex min-h-[44rem] flex-col overflow-hidden bg-ink text-white lg:-mt-[8rem] lg:min-h-[50rem]">
-    <div class="absolute inset-0 z-0 overflow-hidden bg-ink" aria-hidden="true">
-        <x-photo base="images/photos/hero-dinant-quay" alt="" sizes="(max-width: 1023px) 110vw, 100vw" :ratio="[1600, 900]" :eager="true" class="hero-slide hero-slide-1 absolute inset-0 size-full" />
-        <x-photo base="images/photos/hero-antwerp-markt" alt="" sizes="(max-width: 1023px) 110vw, 100vw" :ratio="[1600, 900]" fetchpriority="low" :defer="true" class="hero-slide hero-slide-2 absolute inset-0 size-full" />
-        <x-photo base="images/photos/hero-bruges-markt" alt="" sizes="(max-width: 1023px) 110vw, 100vw" :ratio="[1600, 900]" fetchpriority="low" :defer="true" class="hero-slide hero-slide-3 absolute inset-0 size-full" />
+    <div class="hero-slides absolute inset-0 z-0 overflow-hidden bg-ink" data-count="{{ count($slides) }}">
+        @foreach($slides as $slide)
+            @if($loop->first)
+                <x-photo :base="$slide['image']" :alt="$slide['alt']" sizes="(max-width: 1023px) 110vw, 100vw" :ratio="[1600, 900]" :eager="true" style="object-position: {{ \App\Support\HomeContent::focus($slide['image']) ?? '50% 50%' }}" class="{{ count($slides) > 1 ? 'hero-slide hero-slide-1' : 'hero-single' }} absolute inset-0 size-full" />
+            @else
+                <x-photo :base="$slide['image']" :alt="$slide['alt']" sizes="(max-width: 1023px) 110vw, 100vw" :ratio="[1600, 900]" fetchpriority="low" :defer="true" style="object-position: {{ \App\Support\HomeContent::focus($slide['image']) ?? '50% 50%' }}" class="hero-slide hero-slide-{{ $loop->iteration }} absolute inset-0 size-full" />
+            @endif
+        @endforeach
     </div>
     <div class="absolute inset-0 z-[1] bg-gradient-to-b from-ink/33 to-ink/26"></div>
 
     <div class="container-wide relative z-10 grid w-full flex-1 items-end gap-10 pb-12 pt-[calc(4.5rem+2.5rem)] lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14 lg:pb-14 lg:pt-[calc(8rem+1.5rem)]">
         <div class="lg:pt-24 max-sm:text-center">
-            <p class="hero-rise inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink shadow-card max-sm:hidden">@icon('star', 'size-4 text-amber-deep') Authentic Trips, Belgian Heart</p>
+            <p class="hero-rise inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-ink shadow-card max-sm:hidden">@icon('star', 'size-4 text-amber-deep') {{ $h('hero_pill') }}</p>
             <h1 class="on-dark hero-rise mt-6 [text-shadow:0_2px_4px_rgb(0_0_0/0.45),0_4px_24px_rgb(0_0_0/0.5)] font-serif text-[2.65rem] font-medium leading-[1.05] !text-white sm:text-6xl lg:text-[4.25rem]">
                 {{ $hl1 }}<br><span class="relative inline-block text-white">{{ $hl2 }}
                     {{-- Brush-style underline under the second line: a slightly rising stroke (about 6-8px at its thickest) that is thickest at the left and tapers to a point on the right, in the exact orange #FF7518 (the amber token) --}}
                     <svg viewBox="0 0 300 14" preserveAspectRatio="none" class="pointer-events-none absolute left-0 top-full -mt-1 h-3 w-full text-amber max-sm:left-1/2 max-sm:w-[72%] max-sm:-translate-x-1/2 sm:h-3.5 lg:-mt-0.5 lg:h-4" fill="currentColor" aria-hidden="true"><path d="M1 6.5C70 3 190 1 299 1.4 193 4.6 78 10.6 1 13Z"/></svg>
                 </span>
             </h1>
-            <p class="hero-rise hero-rise-2 mt-9 max-w-xl text-lg text-white [text-shadow:0_2px_4px_rgb(0_0_0/0.45),0_4px_24px_rgb(0_0_0/0.5)] max-sm:hidden sm:text-xl">{{ $c('hero_sub') }}</p>
+            <p class="hero-rise hero-rise-2 mt-9 max-w-xl text-lg text-white [text-shadow:0_2px_4px_rgb(0_0_0/0.45),0_4px_24px_rgb(0_0_0/0.5)] max-sm:hidden sm:text-xl">{{ $h('hero_sub') }}</p>
+            @if($h('hero_button_label'))
+                <div class="hero-rise hero-rise-2 mt-7">
+                    @if($h('hero_button_link'))<x-button square variant="cta" size="lg" icon="arrow-right" :href="$h('hero_button_link')">{{ $h('hero_button_label') }}</x-button>
+                    @else<x-button square variant="cta" size="lg" icon="arrow-right" @click="$store.modal.open()">{{ $h('hero_button_label') }}</x-button>@endif
+                </div>
+            @endif
 
         </div>
         <div class="hero-rise hero-rise-2 w-full lg:max-w-[32rem] lg:justify-self-end">
@@ -65,12 +69,7 @@
 </section>
 {{-- 2. FEATURE STRIP (layout copied from the client's reference): white band, four items, each a square icon tile with the title and a two-line description beside it, thin dividers between items --}}
 @php
-    $strip = [
-        ['wallet', 'Honest, Upfront Pricing', 'Clearly outlined details for complete peace of mind'],
-        ['flag', 'More Belgium for Less', 'Carefully crafted trips designed for maximum value'],
-        ['shield', 'Safety First', 'Explore Belgium with complete peace of mind.'],
-        ['headset', 'Customer Support', 'Dedicated personal support from start to finish.'],
-    ];
+    $strip = collect(['wallet', 'flag', 'shield', 'headset'])->map(fn ($icon, $i) => [$icon, $h('strip_'.($i + 1).'_title'), $h('strip_'.($i + 1).'_text')]);
 @endphp
 <section class="relative z-10 bg-white max-md:hidden" aria-label="Why travel with us">
     <div class="container-wide grid gap-y-8 py-9 sm:grid-cols-2 xl:grid-cols-4 lg:py-10">
@@ -90,10 +89,11 @@
     <div class="container-wide grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
         <div class="relative pb-10 pr-8 sm:pr-14">
             <div class="relative aspect-[4/5] overflow-hidden shadow-card">
-                <x-photo base="images/photos/tailor-canal" alt="Brick gabled houses beside a canal, with a cathedral tower behind them at sunset" :widths="[480, 800, 1280, 1600]" sizes="(min-width:1024px) 520px, 80vw" fetchpriority="low" :ratio="[1600, 900]" class="absolute inset-0 size-full" />
+                @php [$big, $bigAlt] = \App\Support\HomeContent::image('tailor_image'); [$small, $smallAlt] = \App\Support\HomeContent::image('tailor_image_small'); @endphp
+                <x-photo :base="$big" :alt="$bigAlt" :widths="[480, 800, 1280, 1600]" sizes="(min-width:1024px) 520px, 80vw" fetchpriority="low" :ratio="[1600, 900]" class="absolute inset-0 size-full" />
             </div>
             <div class="absolute bottom-0 right-0 aspect-square w-2/5 overflow-hidden border-4 border-ivory shadow-lift">
-                <x-photo base="images/photos/tailor-square" alt="Visitors on a sunlit town square below a tall cathedral tower" :widths="[480, 800]" sizes="240px" fetchpriority="low" :ratio="[1600, 900]" class="absolute inset-0 size-full" />
+                <x-photo :base="$small" :alt="$smallAlt" :widths="[480, 800]" sizes="240px" fetchpriority="low" :ratio="[1600, 900]" class="absolute inset-0 size-full" />
             </div>
         </div>
         <div>
@@ -120,9 +120,9 @@
 <section x-ignore data-lazy-alpine class="cv-auto bg-white pb-16 pt-16 sm:pb-24 sm:pt-24" aria-labelledby="ht-ways">
     <div class="container-page">
         <div class="mx-auto max-w-4xl text-center">
-            @include('partials.ht-eyebrow', ['label' => $c('ways_eyebrow') ?: 'Choose your journey', 'center' => true])
-            <h2 id="ht-ways" class="mt-5 font-serif text-heading md:whitespace-nowrap">@heading($c('ways_heading') ?: 'Three Ways to *Travel* Belgium')</h2>
-            <p class="mx-auto mt-4 max-w-2xl text-lg text-slate">{{ $c('ways_sub') ?: 'Choose how you move. We handle everything else.' }}</p>
+            @include('partials.ht-eyebrow', ['label' => $h('ways_eyebrow'), 'center' => true])
+            <h2 id="ht-ways" class="mt-5 font-serif text-heading md:whitespace-nowrap">@heading($h('ways_heading'))</h2>
+            <p class="mx-auto mt-4 max-w-2xl text-lg text-slate">{{ $h('ways_sub') }}</p>
         </div>
     </div>
     {{-- Phones: a swipeable scroll-snap carousel (one card at a time, the next card peeks 20px in from the right) with dots; from md up: the three equal columns --}}
@@ -151,14 +151,14 @@
 <section x-ignore data-lazy-alpine class="cv-auto bg-ivory py-16 sm:py-24" aria-labelledby="ht-packages">
     <div class="container-wide space-y-16">
         <div class="mx-auto max-w-2xl text-center">
-            @include('partials.ht-eyebrow', ['label' => 'Our Packages', 'center' => true])
-            <h2 id="ht-packages" class="mt-5 font-serif text-heading">@heading('Trips for *Every* Traveler')</h2>
+            @include('partials.ht-eyebrow', ['label' => $h('packages_eyebrow'), 'center' => true])
+            <h2 id="ht-packages" class="mt-5 font-serif text-heading">@heading($h('packages_heading'))</h2>
         </div>
         @foreach($tourTypes as $t)
             @if($t->packages->isNotEmpty())
                 <div x-data="pageCarousel()" role="region" aria-roledescription="carousel" aria-label="{{ $t->name }} trips">
                     <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink/15 pb-4">
-                        <h3 class="flex items-center gap-3 whitespace-nowrap font-display text-xl sm:text-3xl"><svg viewBox="0 0 15 13" class="h-[1.15rem] w-[1.35rem] shrink-0 rounded-[3px] shadow-sm ring-1 ring-ink/10" role="img" aria-label="Belgium flag"><rect width="5" height="13" fill="#000"/><rect x="5" width="5" height="13" fill="#FAE042"/><rect x="10" width="5" height="13" fill="#ED2939"/></svg><span>{{ $t->name }} Packages</span></h3>
+                        <h3 class="flex items-center gap-3 whitespace-nowrap font-display text-xl sm:text-3xl"><svg viewBox="0 0 15 13" class="h-[1.15rem] w-[1.35rem] shrink-0 rounded-[3px] shadow-sm ring-1 ring-ink/10" role="img" aria-label="Belgium flag"><rect width="5" height="13" fill="#000"/><rect x="5" width="5" height="13" fill="#FAE042"/><rect x="10" width="5" height="13" fill="#ED2939"/></svg><span>{{ \App\Support\HomeContent::get('packages_label_'.str_replace('-', '_', $t->slug)) ?: $t->name.' Packages' }}</span></h3>
                         <a href="{{ route('tours.show', $t->slug) }}" class="inline-flex min-h-11 items-center gap-2 border-2 border-ink px-5 text-sm font-semibold hover:bg-ink hover:text-cream max-sm:hidden">View all @icon('arrow-right', 'size-4')</a>
                     </div>
                     <div x-ref="track" @scroll.passive="update()" @keydown.arrow-left.prevent="prev()" @keydown.arrow-right.prevent="next()" tabindex="0" aria-label="{{ $t->name }} packages, swipe or use the arrows"
@@ -197,34 +197,27 @@
 @include('partials.page-stress-free')
 @include('partials.page-payments')
 @include('partials.page-testimonials')
-{{-- 9. DESTINATIONS: photo grid, tour counts come from the database --}}
+{{-- 9. GALLERY: six place photos --}}
 <section x-ignore data-lazy-alpine class="cv-auto bg-ivory py-16 sm:py-24" aria-labelledby="ht-dest">
     <div class="container-wide">
         <div class="mx-auto max-w-2xl text-center">
-            @include('partials.ht-eyebrow', ['label' => $c('dest_eyebrow') ?: 'Top destinations', 'center' => true])
-            <h2 id="ht-dest" class="mt-5 font-serif text-heading">@heading('Discover the *Best of Belgium*')</h2>
+            @include('partials.ht-eyebrow', ['label' => $h('dest_eyebrow'), 'center' => true])
+            <h2 id="ht-dest" class="mt-5 font-serif text-heading">@heading($h('dest_title'))</h2>
         </div>
-        {{-- Phones (below sm): a swipeable scroll-snap carousel, one image card at a time with the next card peeking 20px in from the right; from sm up the grid is unchanged --}}
-        <div class="mt-12 min-w-0" x-data="pageCarousel()">
-        <div x-ref="track" @scroll.passive="update()" tabindex="0" aria-label="Destinations, swipe to see more" class="relative grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-3 max-sm:overflow-x-auto max-sm:scroll-smooth max-sm:[scrollbar-width:none] max-sm:after:w-5 max-sm:after:shrink-0 max-sm:after:content-['] max-sm:motion-reduce:scroll-auto max-sm:[&::-webkit-scrollbar]:hidden">
-            @foreach($experiences as $e)
-                <a href="{{ route('packages.index', ['experience' => $e->slug]) }}" class="group relative isolate flex aspect-[4/3] items-end overflow-hidden bg-ink p-4 text-white max-sm:w-[calc(100%-2rem)] max-sm:shrink-0 max-sm:snap-start sm:p-6 {{ $loop->first ? 'sm:aspect-[4/3]' : '' }}">
-                    @if($e->image)<x-photo :base="$e->image" :alt="$e->image_alt ?: ''" :widths="[480, 800, 1280]" sizes="(min-width:1024px) 33vw, 50vw" fetchpriority="low" :ratio="[1600, 1067]" class="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105" style="object-position: {{ $e->image_focus ?: '50% 50%' }}" />@endif
-                    <span class="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent"></span>
-                    <span class="flex w-full items-end justify-between gap-3">
-                        <span><span class="block font-display text-2xl sm:text-3xl">{{ $e->name }}</span><span class="text-sm text-white/85">{{ $nTours($e->packages_count) }}</span></span>
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full bg-aqua text-ink transition group-hover:bg-amber">@icon('arrow-right', 'size-4')</span>
-                    </span>
-                </a>
+        {{-- Six tiles in a staggered grid (layout in app.css, .gal-grid). Photos, names and order: Admin > Pages > Homepage.
+             A tile whose name is a destination links to that destination's tours. The name shows on hover and focus, and always on touch screens. --}}
+        @php $places = $experiences->keyBy(fn ($e) => mb_strtolower($e->name)); @endphp
+        <ul class="gal-grid mt-12" aria-label="Places to see in Belgium">
+            @foreach(\App\Support\HomeContent::gallery($page) as $tile)
+                @php $place = $places->get(mb_strtolower(trim($tile['name']))); @endphp
+                <li class="gal-tile">
+                    <{{ $place ? 'a' : 'div' }} @if($place) href="{{ route('packages.index', ['experience' => $place->slug]) }}" @else tabindex="0" @endif class="gal-link">
+                        <x-photo :base="$tile['image']" :alt="$tile['name']" sizes="(min-width:1024px) 33vw, 50vw" fetchpriority="low" :ratio="[1600, 1067]" class="absolute inset-0 size-full" style="object-position: {{ $place && $place->image === $tile['image'] ? ($place->image_focus ?: '50% 50%') : '50% 50%' }}" />
+                        <span class="gal-cap" aria-hidden="true"><span>{{ $tile['name'] }}</span></span>
+                    </{{ $place ? 'a' : 'div' }}>
+                </li>
             @endforeach
-        </div>
-        {{-- Pagination dots (phones only), same pills as the package carousels --}}
-        <div x-show="pages > 1" x-cloak class="mt-6 flex items-center justify-center gap-0 sm:hidden" role="group" aria-label="Choose a destination">
-            <template x-for="p in pages" :key="p">
-                <button type="button" @click="go(p - 1)" :aria-label="'Destination ' + p" :aria-current="page === p - 1 ? 'true' : null" class="group grid h-6 place-items-center" :class="page === p - 1 ? 'w-14' : 'w-6'"><span class="block h-2 rounded-full transition-all duration-300" :class="page === p - 1 ? 'w-12 bg-amber' : 'w-2.5 bg-ink/20 group-hover:bg-ink/40'"></span></button>
-            </template>
-        </div>
-        </div>
+        </ul>
     </div>
 </section>
 
@@ -233,13 +226,13 @@
 <section x-ignore data-lazy-alpine class="cv-auto relative isolate overflow-hidden bg-white py-16 sm:py-24" aria-labelledby="ht-plan">
     <div class="absolute inset-0 -z-20 bg-sky-soft/55" aria-hidden="true"></div>
     <div class="container-wide text-center">
-        @include('partials.ht-eyebrow', ['label' => 'Craft your trip', 'center' => true])
-        <h2 id="ht-plan" class="mt-5 font-serif text-heading">@heading('Plan Your Belgium Trip')</h2>
-        <p class="mx-auto mt-5 max-w-2xl text-lg text-ink">Let Belgium's stories become yours. Our team of local experts is ready to craft something extraordinary, built entirely around you.</p>
+        @include('partials.ht-eyebrow', ['label' => $h('plan_eyebrow'), 'center' => true])
+        <h2 id="ht-plan" class="mt-5 font-serif text-heading">@heading($h('plan_heading'))</h2>
+        <p class="mx-auto mt-5 max-w-2xl text-lg text-ink">{{ $h('plan_text') }}</p>
         <ul class="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-sm text-ink">
-            <li class="inline-flex items-center gap-2">@icon('lock', 'size-4 text-amber-deep') Secure booking</li>
-            <li class="inline-flex items-center gap-2">@icon('circle-check', 'size-4 text-amber-deep') Free quote</li>
-            <li class="inline-flex items-center gap-2">@icon('shield', 'size-4 text-amber-deep') No obligation</li>
+            <li class="inline-flex items-center gap-2">@icon('lock', 'size-4 text-amber-deep') {{ $h('plan_point_1') }}</li>
+            <li class="inline-flex items-center gap-2">@icon('circle-check', 'size-4 text-amber-deep') {{ $h('plan_point_2') }}</li>
+            <li class="inline-flex items-center gap-2">@icon('shield', 'size-4 text-amber-deep') {{ $h('plan_point_3') }}</li>
         </ul>
         <div class="mt-8"><x-button square variant="cta" size="lg" @click="$store.modal.open()">Get a Quote</x-button></div>
     </div>

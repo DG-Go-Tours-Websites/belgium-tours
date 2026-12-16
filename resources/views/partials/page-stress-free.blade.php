@@ -1,22 +1,20 @@
 {{-- Stress-free travel band (home and Packages page): shared partial, edit it here. --}}
 {{-- 7. STRESS-FREE TRAVEL (layout copied from the client's reference, wording rewritten for Belgium): centred label, heading and one-line intro, then three equal square-cornered cards, each with a round icon, a bold title and a centred description --}}
 @php
-    $calm = [
-        ['detail', 'Every Detail. Already Handled.', 'Our Belgium specialists plan every detail: hand-picked stays, ideal pacing and local stops, so nothing is left to chance.'],
-        ['local', 'Local access. Real moments.', 'Our local connections open doors beyond the tourist routes: insider tips, quiet corners and the true heart of Belgium, hassle-free.'],
-        ['travel', 'Travel Your Way', 'Take the wheel on a self-drive adventure, or relax with a private chauffeur or coach tour. Every journey is seamless.'],
-    ];
+    $h = fn ($k) => \App\Support\HomeContent::get($k);
+    $calm = collect(['detail', 'local', 'travel'])->map(fn ($icon, $i) => [$icon, $h('calm_'.($i + 1).'_title'), $h('calm_'.($i + 1).'_text')]);
+    [$calmImage] = \App\Support\HomeContent::image('calm_image');
 @endphp
 <section x-ignore data-lazy-alpine class="on-dark relative isolate overflow-hidden bg-ink py-16 text-white sm:py-24" aria-labelledby="ht-steps">
     {{-- Photo background under a dark wash (layout copied from the client's reference): label, heading and intro centred, three frosted glass cards, a hairline, then one button --}}
     {{-- Fixed background (background-attachment: fixed): stays put while the page scrolls. No cv-auto on this section, because content-visibility contains fixed layers. iOS Safari ignores fixed and scrolls it normally. --}}
-    <div x-data :style="{ backgroundImage: 'url({{ asset('images/photos/stress-free-namur-1280.webp') }})' }" class="absolute inset-0 -z-20 bg-ink bg-cover bg-fixed bg-center" aria-hidden="true"></div>
+    <div x-data :style="{ backgroundImage: 'url({{ asset($calmImage.'-1280.webp') }})' }" class="absolute inset-0 -z-20 bg-ink bg-cover bg-fixed bg-center" aria-hidden="true"></div>
     <div class="absolute inset-0 -z-10 bg-ink/55" aria-hidden="true"></div>
     <div class="container-wide">
         <div class="mx-auto max-w-4xl text-center">
-            @include('partials.ht-eyebrow', ['label' => 'Stress-free travel', 'center' => true, 'dark' => true])
-            <h2 id="ht-steps" class="mt-5 font-serif text-heading !text-white">@heading('Discover Belgium the *Stress-Free* Way')</h2>
-            <p class="mx-auto mt-5 max-w-3xl text-lg text-white/90">We take care of every detail so you can simply show up, enjoy the canals and cobbled squares, and let Belgium do the rest.</p>
+            @include('partials.ht-eyebrow', ['label' => $h('calm_eyebrow'), 'center' => true, 'dark' => true])
+            <h2 id="ht-steps" class="mt-5 font-serif text-heading !text-white">@heading($h('calm_heading'))</h2>
+            <p class="mx-auto mt-5 max-w-3xl text-lg text-white/90">{{ $h('calm_intro') }}</p>
         </div>
         {{-- Phones and small tablets (below md): a swipeable scroll-snap carousel, one card at a time with the next card peeking 20px in from the right, and pill dots; from md up the 3 equal columns --}}
         <div class="mt-12 min-w-0" x-data="pageCarousel()">

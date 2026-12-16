@@ -176,7 +176,7 @@ class DestinationAndStylePagesTest extends TestCase
 
         $this->get('/admin/travel-styles')->assertOk()->assertSee('Medieval Cities');
         $this->get('/admin/travel-styles/create')->assertOk();
-        $this->post('/admin/travel-styles', ['name' => 'Family Trips', 'description' => 'Easy days for all ages.', 'intro' => 'Slow days with something for everyone.', 'sort' => 9, 'active' => '1'])->assertRedirect('/admin/travel-styles');
+        $this->post('/admin/travel-styles', ['name' => 'Family Trips', 'description' => 'Easy days for all ages.', 'intro' => 'Slow days with something for everyone.', 'sort' => 9, 'active' => '1'])->assertRedirectContains('/edit');
         $new = TravelStyle::where('slug', 'family-trips')->firstOrFail();
         $this->get("/admin/travel-styles/{$new->id}/edit")->assertOk();
         $this->get('/travel-styles/family-trips')->assertOk()->assertSee('Family Trips');
@@ -235,7 +235,7 @@ class DestinationAndStylePagesTest extends TestCase
 
         // the same list when adding a new one
         $this->get('/admin/travel-styles/create')->assertOk()->assertSee('name="package_ids[]"', false);
-        $this->post('/admin/travel-styles', ['name' => 'Romantic Escapes', 'sort' => 9, 'active' => '1', 'package_ids_present' => '1', 'package_ids' => [$a->id]])->assertRedirect('/admin/travel-styles');
+        $this->post('/admin/travel-styles', ['name' => 'Romantic Escapes', 'sort' => 9, 'active' => '1', 'package_ids_present' => '1', 'package_ids' => [$a->id]])->assertRedirectContains('/edit');
         $this->assertSame([$a->id], TravelStyle::where('slug', 'romantic-escapes')->firstOrFail()->packages()->pluck('packages.id')->all());
     }
 }

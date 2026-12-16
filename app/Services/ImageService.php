@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Validates, resizes and converts uploads to WebP (480 / 800 / 1280 / 1600 px wide) using PHP's GD.
@@ -19,11 +20,11 @@ class ImageService
 
     public const MAX_KB = 8192;
 
-    public function store(UploadedFile $file, ?string $alt = null): Media
+    public function store(UploadedFile $file, ?string $alt = null, int $quality = 80): Media
     {
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if (! $source) {
-            throw new \RuntimeException('That file is not a readable image.');
+            throw ValidationException::withMessages(['upload' => 'That file is not a readable image. Please use a JPG, PNG or WebP.']);
         }
 
         $source = $this->orient($source, $file->getRealPath());
@@ -41,9 +42,10 @@ class ImageService
             imagecopyresampled($canvas, $source, 0, 0, 0, 0, $tw, $th, $origW, $origH);
 
             ob_start();
-            imagewebp($canvas, null, 80);
-            Storage::disk('public')->put("uploads/$name-$w.webp", (string) ob_get_clean());
+            imagewebp($canvas, null, $quality);
+            $written = Storage::disk('public')->put("uploads/$name-$w.webp", (string) ob_get_clean());
             imagedestroy($canvas);
+            $this->assertWritten($written);
         }
         imagedestroy($source);
 
@@ -54,6 +56,23 @@ class ImageService
             'height' => $origH,
             'variants' => self::WIDTHS,
         ]);
+    }
+
+    /** Store a file as it is (logo, favicon: they must keep their format). Returns the public path. */
+    public function keep(UploadedFile $file, string $dir, string $name): string
+    {
+        $path = $file->storeAs($dir, $name.'-'.time().'.'.$file->extension(), 'public');
+        $this->assertWritten($path !== false);
+
+        return 'storage/'.$path;
+    }
+
+    /** Never save a path to a photo that did not reach the disk. */
+    private function assertWritten(bool $written): void
+    {
+        if (! $written) {
+            throw ValidationException::withMessages(['upload' => 'The photo could not be saved on the server (check that storage is writable). Nothing was changed.']);
+        }
     }
 
     /** Remove a library photo for good. Its files stay on disk while any page or package still uses them. */
