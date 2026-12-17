@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->web(append: [SecurityHeaders::class, CaptureTracking::class]);
+        $middleware->web(append: [SecurityHeaders::class, CaptureTracking::class, \App\Http\Middleware\PageCache::class]);
         // Tracking cookies hold only ad parameters (no personal data) and stay readable as plain JSON.
         $middleware->encryptCookies(except: ['gt_first', 'gt_last']);
         $middleware->alias([

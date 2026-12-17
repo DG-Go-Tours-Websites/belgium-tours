@@ -32,6 +32,8 @@
     'heroTitle' => $type->headline ?: $type->name,
     'heroText' => $type->intro ?: $type->summary,
     'heroAccents' => true,
+    'heroOneLine' => $type->slug === 'rail-tours', // "Belgium by Train" stays on one line at every width
+    'heroOneLineEverywhere' => $type->slug === 'rail-tours',
     'heroImage' => $heroPhoto,
     'heroAlt' => ($type->hero_image ? $type->hero_image_alt : $type->image_alt) ?: $type->name,
     'heroButton' => [$type->hero_button_label, $type->hero_button_link],
@@ -64,7 +66,7 @@
     <div class="container-wide">
         <h2 id="others-title" class="text-heading">@heading($w['others_heading'])</h2>
         {{-- Photo cards like the home "Three Ways to Travel" cards (shared partial): two across from sm up, stacked on phones --}}
-        <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($others as $o)
                 @include('partials.tour-type-card', ['t' => $o])
             @endforeach

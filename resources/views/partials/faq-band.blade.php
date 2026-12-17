@@ -1,10 +1,12 @@
 {{-- FAQ band (FAQs page and Packages page): ivory background, heading and a "Still have questions?" card on the left, a native <details> accordion on the right
      (one open at a time). Include with: faqs (collection of Faq). Optional: heading (supports *accent*), titleId, name (the accordion group name, unique per page),
-     body (trusted HTML shown under the heading), eyebrow. Edit the look here. --}}
+     body (trusted HTML shown under the heading), eyebrow, cardText and cardButton (wording of the help card; the FAQs page sets its own). Edit the look here. --}}
 @php
     $heading = $heading ?? 'Questions, Answered';
     $titleId = $titleId ?? 'fp-title';
     $name = $name ?? 'faq-page';
+    $cardText = $cardText ?? 'We are here to help with any queries. Reach out and get clear answers directly from our team.';
+    $cardButton = $cardButton ?? 'Get a Quote';
     $eyebrow = array_key_exists('eyebrow', get_defined_vars()) ? $eyebrow : 'FAQ'; // pass eyebrow => null (or '') to leave the small label out
 @endphp
 <section class="bg-ivory py-16 sm:py-24" aria-labelledby="{{ $titleId }}">
@@ -23,9 +25,9 @@
                 <div class="p-6 sm:p-8">
                     <span class="grid size-14 place-items-center rounded-full bg-white text-teal-deep shadow-card">@icon('headset', 'size-7')</span>
                     <h3 class="mt-5 font-serif text-2xl text-ink sm:text-[1.75rem]">Still have questions?</h3>
-                    <p class="mt-3 max-w-sm text-[0.97rem] leading-relaxed text-ink/80">We are here to help with any queries. Reach out and get clear answers directly from our team.</p>
+                    <p class="mt-3 max-w-sm text-[0.97rem] leading-relaxed text-ink/80">{{ $cardText }}</p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <x-button square variant="cta" size="md" icon="arrow-right" @click="$store.modal.open()">Get a Quote</x-button>
+                        <x-button square variant="cta" size="md" icon="arrow-right" @click="$store.modal.open()">{{ $cardButton }}</x-button>
                         @if($site->phone)
                             <x-button square variant="dark" size="md" :href="'tel:'.$site->phone_href">@icon('phone', 'size-4') Call us</x-button>
                         @endif

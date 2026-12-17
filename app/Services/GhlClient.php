@@ -165,6 +165,8 @@ class GhlClient
             'Consent Given' => $e->consent_given ? 'Yes' : 'No',
             'Consent Timestamp' => $e->consent_at?->toIso8601String(),
             'Consent Text Version' => $e->terms_version,
+            'SMS Consent' => $e->sms_consent ? 'Yes' : 'No',
+            'SMS Consent Timestamp' => $e->sms_consent_at?->toIso8601String(),
         ];
 
         $answers = $e->answers ?? [];

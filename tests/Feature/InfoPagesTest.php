@@ -71,7 +71,7 @@ class InfoPagesTest extends TestCase
             $last = $pos;
         }
         $text = strip_tags($html);
-        foreach (['Every Journey, Personally Crafted.', 'What Sets Us Apart', 'Quietly Exceptional Service.', 'What Travelers Say', 'Stories from the Lowlands.'] as $heading) {
+        foreach (['Every Journey, Personally Crafted.', 'What Sets Us Apart', 'Quietly Exceptional Service.', 'What Travelers Say', 'Stories from Belgium.'] as $heading) {
             $this->assertStringContainsString($heading, $text);
         }
         $this->assertStringNotContainsString('photo-credits', $html, 'the photo credits link and section were removed');
@@ -119,5 +119,41 @@ class InfoPagesTest extends TestCase
         $this->get("/admin/pages/{$page->id}/edit")->assertOk()->assertSee('Banner at the top of the page');
         $this->put("/admin/pages/{$page->id}", ['title' => 'Meet Our Team', 'content' => ['hero_headline' => 'Say *hello*', 'hero_sub' => 'New words.']])->assertRedirect();
         $this->get(route('team'))->assertSee('Say', false)->assertSee('New words.');
+    }
+
+    public function test_about_tailor_made_has_its_own_wording_and_photos_and_the_home_page_keeps_its_own(): void
+    {
+        $about = $this->get('/about')->assertOk()->getContent();
+        $this->assertStringContainsString('Bespoke itineraries', $about);
+        $this->assertStringContainsString('Built from a conversation, not a catalog.', $about);
+        $this->assertStringContainsString('Local expert guides', $about);
+        $this->assertStringContainsString('tailor-about-1-', $about);
+        $this->assertStringContainsString('tailor-about-2-', $about);
+
+        $home = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('tailor-about-1-', $home);
+    }
+
+    public function test_the_about_menu_cards_use_the_hero_photo_of_their_own_page(): void
+    {
+        $menu = fn () => (function () {
+            $html = $this->get('/contact')->assertOk()->getContent();
+            $start = strpos($html, 'id="mega-about-test"');
+
+            return substr($html, $start, strpos($html, '</div></div>', $start) - $start + 20);
+        })();
+
+        // Starter state: each card shows its page's starter banner photo.
+        $this->assertStringContainsString('about-menu-namur', $menu());
+
+        // A photo saved as a page's banner in Admin > Pages replaces that card's photo (and only that card's).
+        $page = Page::where('slug', 'testimonials')->firstOrFail();
+        $page->content = array_merge((array) $page->content, ['hero_image' => 'images/photos/bruges-canal']);
+        $page->save();
+
+        $html = $menu();
+        $this->assertStringContainsString('images/photos/bruges-canal', $html);
+        $this->assertStringNotContainsString('about-menu-namur', $html);
+        $this->assertStringContainsString('about-menu-fens', $html); // Meet Our Team unchanged
     }
 }

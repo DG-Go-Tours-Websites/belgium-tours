@@ -30,7 +30,7 @@ class QuizSeeder extends Seeder
             ['group_size', 'How many people are in your group?', 'select', array_map(
                 fn ($n) => [$n === 10 ? '10 or more' : (string) $n, (string) $n, null], range(1, 10))],
             ['nights', 'How many nights?', 'select', array_map(
-                fn ($n) => [$n === 14 ? '14 or more' : "$n nights", (string) $n, null], range(3, 14))],
+                fn ($n) => [$n === 14 ? '14 or more' : ($n === 1 ? '1 night' : "$n nights"), (string) $n, null], range(1, 14))],
             ['flights_booked', 'Have you booked flights?', 'tiles', [
                 ['Yes', 'yes', 'svg:yes'], ['No', 'no', 'svg:no'],
             ]],

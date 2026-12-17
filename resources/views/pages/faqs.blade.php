@@ -31,6 +31,6 @@
     'crumb' => 'FAQs',
 ])
 
-@include('partials.faq-band', ['faqs' => $faqs, 'body' => $page->body])
+@include('partials.faq-band', ['faqs' => $faqs, 'body' => $page->body, 'cardText' => 'We are here to help. Reach out and get clear answers directly from our team.', 'cardButton' => 'Ask Us a Question'])
 
 @endsection

@@ -33,14 +33,20 @@ class ContentSeeder extends Seeder
                 'Join a guided small-group tour with hotels and transport organized. No driving and no planning, with easy company along the way.',
                 'Small-Group Coach Tours of Belgium | Go Belgium Trips',
                 'Guided small-group coach tours of Belgium with hotels and transport organized. No driving, no planning. Get a free quote.'],
+            ['Rail Tours', 'rail-tours', 'See the historic cities of Belgium by train, with rail tickets, hotels and city stops planned for you. No driving, no parking.',
+                'Belgium by train',
+                'Travel between the historic cities of Belgium by rail, with tickets, hotels and city stops planned for you. No driving and no parking, just easy journeys at a relaxed pace.',
+                'Rail Tours of Belgium | Go Belgium Trips',
+                'See Belgium by train: rail tickets, hotels and city stops planned for you, with no driving or parking. Request a free quote.'],
         ];
-        $tabLabels = ['self-drive' => 'Self-Drive', 'chauffeur-driven' => 'Chauffeur', 'coach-tours' => 'Coach Tour'];
+        $tabLabels = ['self-drive' => 'Self-Drive', 'chauffeur-driven' => 'Chauffeur', 'coach-tours' => 'Coach Tour', 'rail-tours' => 'Rail Tour'];
         $images = [
             'self-drive' => ['images/photos/countryside', 'A quiet tree-lined road through green Belgian farmland'],
             'chauffeur-driven' => ['images/photos/la-roche', 'A river town in the wooded hills of the Belgian Ardennes'],
             'coach-tours' => ['images/photos/ghent-graslei', 'Visitors relaxing beside the canal at Graslei in Ghent'],
+            'rail-tours' => ['images/photos/liege-guillemins', 'Liège-Guillemins railway station in Belgium'],
         ];
-        $menuTexts = ['self-drive' => 'Your own pace, your own route.', 'chauffeur-driven' => 'A private driver-guide at the wheel.', 'coach-tours' => 'Small-group touring, no driving.'];
+        $menuTexts = ['self-drive' => 'Your own pace, your own route.', 'chauffeur-driven' => 'A private driver-guide at the wheel.', 'coach-tours' => 'Small-group touring, no driving.', 'rail-tours' => 'City to city by train, no driving.'];
         foreach ($types as $i => [$name, $slug, $summary, $headline, $intro, $seoTitle, $metaDescription]) {
             TourType::firstOrCreate(['slug' => $slug], [
                 'name' => $name, 'tab_label' => $tabLabels[$slug] ?? null, 'summary' => $summary, 'menu_text' => $menuTexts[$slug] ?? null, 'sort' => $i + 1,
@@ -87,7 +93,7 @@ class ContentSeeder extends Seeder
                     'journey_text' => 'From hidden canals to medieval towns, every journey adds a new chapter to your story.',
                     'journey_cta' => 'Plan my journey now',
                     'blog_eyebrow' => 'The Journal',
-                    'blog_heading' => 'Stories from the *Lowlands.*',
+                    'blog_heading' => 'Stories from *Belgium.*',
                     'blog_all' => 'All articles',
                     'gal_eyebrow' => 'From the road',
                     'gal_heading' => 'Belgium in *pictures*',

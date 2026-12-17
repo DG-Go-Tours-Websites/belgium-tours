@@ -91,8 +91,8 @@ class PublicPagesTest extends TestCase
         foreach (['Self-Drive', 'Chauffeur', 'Coach Tour'] as $tab) {
             $this->assertMatchesRegularExpression('/role="tab"[^>]*>[\s\S]{0,1500}'.preg_quote($tab, '/').'/', $html);
         }
-        $this->assertSame(3, substr_count($html, 'role="tabpanel" aria-labelledby="tab-'));
-        $this->assertSame(15, substr_count($html, 'pkg-card group'), 'five journeys per tab');
+        $this->assertSame(4, substr_count($html, 'role="tabpanel" aria-labelledby="tab-'));
+        $this->assertSame(17, substr_count($html, 'pkg-card group'), 'five journeys per tab, two on the rail tab');
         foreach (['Bruges & Ghent Medieval Escape', 'Brussels Art Nouveau & Chocolate Day', 'Belgium Highlights in 7 Days'] as $title) {
             $this->assertStringContainsString(e($title), $html);
         }

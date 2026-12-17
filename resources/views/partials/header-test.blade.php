@@ -9,6 +9,14 @@
         ['Testimonials', route('testimonials'), 'images/photos/about-menu-namur', 'Read what other travelers say about their trips.', '45% 50%'],
         ['FAQs', route('faqs'), 'images/photos/about-menu-marsh', 'Quick answers to the questions we hear most.', '65% 50%'],
     ];
+    // Each card shows the SAME photo as the hero of its own page (Admin > Pages > banner photo; the starter banner when none is saved there). The crop focus above was tuned for the starter photos, so a replaced photo is centered.
+    $aboutHeroPages = \App\Models\Page::whereIn('slug', ['about', 'team', 'testimonials', 'faqs'])->get()->keyBy('slug');
+    foreach (['about', 'team', 'testimonials', 'faqs'] as $i => $aboutSlug) {
+        $starter = \App\Support\InfoPages::BANNERS[$aboutSlug][0];
+        $heroPhoto = ($aboutHeroPages[$aboutSlug] ?? null)?->block('hero_image', $starter) ?: $starter;
+        $aboutItems[$i][2] = $heroPhoto;
+        if ($heroPhoto !== $starter) { $aboutItems[$i][4] = '50% 50%'; }
+    }
     $aboutLinks = array_map(fn ($i) => [$i[0], $i[1]], $aboutItems);
     // The Destinations and Travel Styles menus: every active destination / travel style, each with its published trip count.
     $navDestinations = \App\Models\Experience::active()->withCount(['packages' => fn ($q) => $q->where('is_published', true)])->get();
@@ -51,7 +59,7 @@
                 <a href="{{ route('tours.index') }}" class="{{ $link }}" :aria-expanded="menu === 'tours'" aria-controls="mega-tours-test" aria-haspopup="true" @pointerdown="wasOpen = menu === 'tours'" @focus="menu = 'tours'" @click="if (wasOpen === false && ! matchMedia('(hover: hover)').matches) { $event.preventDefault(); menu = 'tours' } wasOpen = null">Tour Types @icon('chevron-down', 'size-4')</a>
                 <div id="mega-tours-test" x-cloak x-show="menu === 'tours'" x-transition.opacity.duration.150ms class="absolute inset-x-0 top-full z-50 [&_*]:!rounded-none">
                     <div class="border-t border-ink/10 bg-paper text-ink shadow-lift">
-                        <div class="container-wide grid gap-x-10 gap-y-6 py-7 lg:grid-cols-3">
+                        <div class="container-wide grid gap-x-10 gap-y-6 py-7 lg:grid-cols-4">
                             @foreach($navTypes as $t)
                                 @php $featured = $t->packages->take(2); @endphp
                                 <section aria-labelledby="mt-{{ $t->slug }}" class="flex min-w-0 flex-col">

@@ -10,11 +10,11 @@ class Post extends Model
 {
     use Trashable;
 
-    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'image', 'image_alt', 'read_minutes', 'published_at', 'is_placeholder', 'active'];
+    protected $fillable = ['title', 'slug', 'category', 'excerpt', 'body', 'faqs', 'image', 'image_alt', 'read_minutes', 'published_at', 'is_placeholder', 'active'];
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime', 'is_placeholder' => 'boolean', 'active' => 'boolean'];
+        return ['faqs' => 'array', 'published_at' => 'datetime', 'is_placeholder' => 'boolean', 'active' => 'boolean'];
     }
 
     /** Visible to visitors: switched on and not scheduled for the future. Newest first. */

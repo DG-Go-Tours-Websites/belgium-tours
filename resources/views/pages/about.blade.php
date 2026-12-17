@@ -17,8 +17,8 @@
 
 @php $c = fn ($k) => $home->block($k); @endphp
 
-{{-- The same sections as on the home page, with the home page wording --}}
-@include('partials.tailor-made', ['square' => true])
+{{-- Tailor-made has its own About wording and photos; the sections after it repeat the home page, with the home page wording --}}
+@include('partials.tailor-made', ['square' => true, 'about' => true])
 
 @include('partials.sets-apart')
 

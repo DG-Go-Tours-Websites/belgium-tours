@@ -26,6 +26,8 @@ class GhlFields
             'Consent Given' => self::TEXT,
             'Consent Timestamp' => self::TEXT,
             'Consent Text Version' => self::TEXT,
+            'SMS Consent' => self::TEXT,
+            'SMS Consent Timestamp' => self::TEXT,
         ];
 
         foreach (array_keys(self::quizFieldMap()) as $name) {

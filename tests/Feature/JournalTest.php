@@ -21,7 +21,7 @@ class JournalTest extends TestCase
     {
         $html = $this->get('/homepage-test')->assertOk()->getContent();
 
-        $this->assertStringContainsString('<em class="heading-accent">Lowlands.</em>', $html);
+        $this->assertStringContainsString('<em class="heading-accent">Belgium.</em>', $html);
         $start = strpos($html, 'aria-labelledby="blog-title"');
         $section = substr($html, $start, strpos($html, '</section>', $start) - $start);
         $this->assertSame(3, substr_count($section, '<article'));
@@ -67,5 +67,50 @@ class JournalTest extends TestCase
         $this->post('/admin/posts', ['title' => 'Chocolate in Bruges', 'category' => 'Table', 'excerpt' => 'Short.', 'body' => '<p>Body</p>', 'read_minutes' => 5])->assertRedirect();
 
         $this->assertDatabaseHas('posts', ['title' => 'Chocolate in Bruges', 'slug' => 'chocolate-in-bruges', 'read_minutes' => 5]);
+    }
+
+    public function test_blogs_address_goes_to_the_journal_page_and_cards_and_photos_are_square(): void
+    {
+        $this->get('/blogs')->assertRedirect('/journal');
+        $this->assertStringNotContainsString('rounded', file_get_contents(resource_path('views/partials/post-card.blade.php')) ? preg_replace('/\{\{--.*?--\}\}/s', '', file_get_contents(resource_path('views/partials/post-card.blade.php'))) : '');
+
+        $html = $this->get('/journal')->assertOk()->getContent();
+        $this->assertStringContainsString('<article class="group relative flex flex-col">', $html);
+        $this->assertStringNotContainsString('rounded-3xl', $html);
+        $post = Post::published()->first();
+        $show = $this->get('/journal/'.$post->slug)->assertOk()->getContent();
+        $this->assertStringNotContainsString('rounded-3xl', $show);
+        $this->assertStringNotContainsString('rounded-2xl', $show);
+    }
+
+    public function test_each_article_can_have_its_own_faqs_that_show_on_its_page_with_search_data(): void
+    {
+        $admin = AdminUser::where('email', 'admin@test.example')->firstOrFail();
+        $this->actingAs($admin);
+
+        $this->post('/admin/posts', [
+            'title' => 'Waffles in Brussels', 'body' => '<p>Body</p>', 'read_minutes' => 3, 'active' => 1, 'faqs_present' => 1,
+            'faqs' => [
+                ['question' => 'Where do I find the best waffle?', 'answer' => "Ask a local.\n\nThen queue."],
+                ['question' => 'Half a question', 'answer' => ''],
+                ['question' => 'Is it open on Sundays?', 'answer' => 'Most stalls are.'],
+            ],
+        ])->assertRedirect();
+
+        $post = Post::where('slug', 'waffles-in-brussels')->firstOrFail();
+        $this->assertCount(2, $post->faqs); // a row needs both a question and an answer
+        $this->assertSame('Is it open on Sundays?', $post->faqs[1]['question']);
+
+        $html = $this->get('/journal/waffles-in-brussels')->assertOk()->assertSee('Where do I find the best waffle?')->assertSee('Most stalls are.')->getContent();
+        $this->assertStringContainsString('"FAQPage"', $html);
+        $this->assertStringNotContainsString('Half a question', $html);
+
+        // The edit screen shows them, and a save from a form without the editor never wipes them.
+        $this->get('/admin/posts/'.$post->id.'/edit')->assertOk()->assertSee('Where do I find the best waffle?');
+        $this->put('/admin/posts/'.$post->id, ['title' => 'Waffles in Brussels', 'read_minutes' => 3, 'active' => 1])->assertRedirect();
+        $this->assertCount(2, $post->fresh()->faqs);
+        $this->put('/admin/posts/'.$post->id, ['title' => 'Waffles in Brussels', 'read_minutes' => 3, 'active' => 1, 'faqs_present' => 1])->assertRedirect();
+        $this->assertNull($post->fresh()->faqs);
+        $this->get('/journal/waffles-in-brussels')->assertOk()->assertDontSee('FAQPage', false);
     }
 }

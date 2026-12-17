@@ -49,11 +49,17 @@
                 <div class="pkg-card__price">
                     @if($package->original_price !== null && (float) $package->original_price > (float) $package->price_from)
                         <s class="pkg-card__was" aria-label="Was from {{ $symbol }}{{ number_format((float) $package->original_price) }}">From {{ $symbol }}{{ number_format((float) $package->original_price) }}</s>
+                        {{-- reduced card: BOTH prices carry "From": the crossed-out old price above, and "From €X pp" for the current price --}}
+                        <div class="pkg-card__now">
+                            <span class="pkg-card__from">From</span>
+                            <span class="pkg-card__amount">{{ $symbol }}{{ number_format((float) $package->price_from) }}</span>
+                            <span class="pkg-card__per">pp</span>
+                        </div>
                     @else
                         <span class="pkg-card__from">From</span>
+                        <span class="pkg-card__amount">{{ $symbol }}{{ number_format((float) $package->price_from) }}</span>
+                        <span class="pkg-card__per">pp</span>
                     @endif
-                    <span class="pkg-card__amount">{{ $symbol }}{{ number_format((float) $package->price_from) }}</span>
-                    <span class="pkg-card__per">pp</span>
                 </div>
             @else
                 <div class="pkg-card__price pkg-card__price--stack">

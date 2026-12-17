@@ -81,6 +81,7 @@ class HomeContent
                 'best_self_drive' => ['Self Drive card: "Best for" line', 'text', 'Couples · Families · Independent travelers'],
                 'best_chauffeur_driven' => ['Chauffeur Driven card: "Best for" line', 'text', 'Couples · Solo travelers · Luxury seekers'],
                 'best_coach_tours' => ['Coach Tours card: "Best for" line', 'text', 'Solo travelers · Couples · Groups'],
+                'best_rail_tours' => ['Rail Tours card: "Best for" line', 'text', 'Couples · Solo travelers · Relaxed sightseers'],
             ]],
             'trips' => ['title' => 'Our Packages', 'note' => 'The trips themselves come from Packages.', 'fields' => [
                 'packages_eyebrow' => ['Small label', 'text', 'Our Packages'],
@@ -88,6 +89,7 @@ class HomeContent
                 'packages_label_self_drive' => ['Row title beside the flag: Self Drive', 'text', 'Self-Drive Packages'],
                 'packages_label_chauffeur_driven' => ['Row title beside the flag: Chauffeur Driven', 'text', 'Chauffeur-Driven Packages'],
                 'packages_label_coach_tours' => ['Row title beside the flag: Coach Tours', 'text', 'Coach Tours Packages'],
+                'packages_label_rail_tours' => ['Row title beside the flag: Rail Tours', 'text', 'Rail Tours Packages'],
             ]],
             'wcu' => ['title' => 'Why Choose Us', 'note' => 'Also used on About Us. A card with a blank title is left out.', 'fields' => [
                 'wcu_eyebrow' => ['Small label', 'text', 'Why choose us'],

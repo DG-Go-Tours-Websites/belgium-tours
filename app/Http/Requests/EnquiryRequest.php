@@ -62,6 +62,7 @@ class EnquiryRequest extends FormRequest
             'answers' => ['nullable', 'string', 'max:6000'],
             'page_url' => ['nullable', 'string', 'max:1000'],
             'consent' => ['accepted'],
+            'sms_consent' => ['nullable', 'boolean'], // optional on purpose: "Consent is not a condition of purchase"
             'website' => ['max:0'], // honeypot: real people leave it empty
             'g-recaptcha-response' => [Recaptcha::enabled() ? 'required' : 'nullable'],
         ];
@@ -77,7 +78,7 @@ class EnquiryRequest extends FormRequest
             'phone.required' => self::phoneMessage($this->input('country')),
             'phone.digits_between' => self::phoneMessage($this->input('country')),
             'country.required' => 'Please choose your country code.',
-            'consent.accepted' => 'Please check the box to agree before sending.',
+            'consent.accepted' => 'Please agree to the Terms and Conditions and Privacy Policy before sending.',
             'g-recaptcha-response.required' => 'Please check "I\'m not a robot".',
         ];
     }

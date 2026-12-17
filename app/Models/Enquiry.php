@@ -19,6 +19,8 @@ class Enquiry extends Model
             'tracking_last' => 'array',
             'consent_given' => 'boolean',
             'consent_at' => 'datetime',
+            'sms_consent' => 'boolean',
+            'sms_consent_at' => 'datetime',
             'ghl_synced_at' => 'datetime',
             'sheet_synced_at' => 'datetime',
         ];

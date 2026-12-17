@@ -52,6 +52,15 @@
 
     @if($page->slug === 'about')
         <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
+            <h2 class="text-xl">Tailor-made in Belgium</h2>
+            <p class="text-sm text-slate">The section straight under the banner. Its two photos are fixed (ask a developer to change them). The home page has its own wording in Pages > Homepage.</p>
+            @foreach(\App\Support\AboutTailor::DEFAULTS as $key => $default)
+                @php $label = match (true) { $key === 'tm_eyebrow' => 'Small label', $key === 'tm_heading' => 'Headline (put *asterisks* round the accent words)', $key === 'tm_sub' => 'Text', str_ends_with($key, '_title') => 'Point '.substr($key, 3, 1).': title', default => 'Point '.substr($key, 3, 1).': text' }; @endphp
+                @if($key === 'tm_sub' || str_ends_with($key, '_text'))<x-admin.textarea :name="'content['.$key.']'" :label="$label" :value="$page->block($key, $default)" :rows="$key === 'tm_sub' ? 3 : 2" />
+                @else<x-admin.input :name="'content['.$key.']'" :label="$label" :value="$page->block($key, $default)" />@endif
+            @endforeach
+        </section>
+        <section class="space-y-4 rounded-2xl bg-paper p-6 shadow-card">
             <h2 class="text-xl">What Sets Us Apart (four points)</h2>
             <x-admin.input name="content[apart_eyebrow]" label="Small label above the headline (optional)" :value="$page->block('apart_eyebrow')" />
             <x-admin.textarea name="content[apart_sub]" label="Intro text under the headline (optional)" :value="$page->block('apart_sub')" :rows="2" />

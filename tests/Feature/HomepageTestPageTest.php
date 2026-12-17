@@ -57,7 +57,7 @@ class HomepageTestPageTest extends TestCase
         $this->assertMatchesRegularExpression('~<section [^>]*class="[^"]*max-md:hidden[^"]*" aria-labelledby="ht-about">~', $html, 'tailor-made section hidden on phones');
         $this->assertStringContainsString('aria-label="Ways to travel, swipe to see more"', $html);
         $this->assertStringContainsString('snap-x snap-mandatory', $html);
-        $this->assertSame(3, substr_count($html, 'w-[calc(100vw-2rem)]'), 'three cards, each 100vw minus 2rem so the next one peeks');
+        $this->assertSame(4, substr_count($html, 'w-[calc(100vw-2rem)]'), 'four cards, each 100vw minus 2rem so the next one peeks');
         $this->assertStringContainsString('aria-label="Choose a card"', $html, 'pagination dots');
         $this->assertStringContainsString('aria-label="Previous card"', $html, 'previous arrow');
         $this->assertStringContainsString('aria-label="Next card"', $html, 'next arrow');
@@ -74,7 +74,7 @@ class HomepageTestPageTest extends TestCase
         $this->assertStringContainsString('class="pkg-card group"', $html, 'every package card uses the one shared card');
         $this->assertStringNotContainsString('max-sm:flex-row', $html, 'no separate phone layout for the card');
         $this->assertStringContainsString('max-sm:hidden">View all', $html, 'the heading View all is hidden on phones');
-        $this->assertSame(3, substr_count($html, 'View all packages'), 'one View all packages link under each of the three carousels');
+        $this->assertSame(4, substr_count($html, 'View all packages'), 'one View all packages link under each of the four carousels');
         $this->assertStringContainsString('sm:hidden">View all packages', $html, 'and they only show on phones');
     }
 

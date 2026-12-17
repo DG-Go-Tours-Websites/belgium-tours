@@ -38,7 +38,7 @@
             <p class="bg-paper p-6 shadow-card">Tour types are coming soon. <a href="{{ route('packages.index') }}" class="font-semibold underline">Browse all packages</a> in the meantime.</p>
         @else
             {{-- Phones: a swipe carousel with part of the next card showing on the right; from sm up the grid --}}
-            <ul class="relative grid gap-[2px] bg-white max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:grid-cols-2 lg:grid-cols-3">
+            <ul class="relative grid gap-[2px] bg-white max-sm:-mx-4 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:gap-3 max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none] sm:grid-cols-2 xl:grid-cols-4">
                 @foreach($types as $t)
                     <li class="flex max-sm:w-[82%] max-sm:shrink-0 max-sm:snap-start">
                         <article class="group relative isolate flex aspect-[16/15] max-sm:aspect-[4/5] w-full flex-col justify-end overflow-hidden bg-ink text-white">

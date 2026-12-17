@@ -203,7 +203,7 @@ Alpine.data('enquiryForm', (config = {}) => ({
 
         this.mountCaptcha();
         if (!this.consent) {
-            this.errors = { consent: ['Please check the box to agree before sending.'] };
+            this.errors = { consent: ['Please agree to the Terms and Conditions and Privacy Policy before sending.'] };
             this.$refs.consent?.focus();
             return;
         }

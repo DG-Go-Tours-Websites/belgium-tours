@@ -26,8 +26,10 @@
             <p class="mt-2 text-sm text-slate">Keep this for disputes and chargebacks.</p>
             <dl class="mt-3 space-y-2 text-sm">
                 <div><dt class="text-slate">Consent given</dt><dd class="font-semibold">{{ $enquiry->consent_given ? 'Yes' : 'No' }} at {{ $enquiry->consent_at->format('d M Y H:i:s T') }}</dd></div>
+                <div><dt class="text-slate">SMS consent (separate box)</dt><dd class="font-semibold">{{ $enquiry->sms_consent ? 'Yes' : 'No' }}@if($enquiry->sms_consent_at) at {{ $enquiry->sms_consent_at->format('d M Y H:i:s T') }}@endif</dd></div>
                 <div><dt class="text-slate">Terms version</dt><dd class="font-semibold">{{ $enquiry->terms_version }}</dd></div>
-                <div><dt class="text-slate">Exact wording shown</dt><dd class="rounded-lg bg-cream p-3">{{ $enquiry->consent_text }}</dd></div>
+                <div><dt class="text-slate">Exact wording shown (Terms and Privacy box)</dt><dd class="rounded-lg bg-cream p-3">{{ $enquiry->consent_text }}</dd></div>
+                @if($enquiry->sms_consent_text)<div><dt class="text-slate">Exact SMS wording shown</dt><dd class="rounded-lg bg-cream p-3">{{ $enquiry->sms_consent_text }}</dd></div>@endif
                 <div><dt class="text-slate">IP address</dt><dd class="font-semibold">{{ $enquiry->ip_address }}</dd></div>
                 <div><dt class="text-slate">Browser</dt><dd class="break-words">{{ $enquiry->user_agent }}</dd></div>
                 <div><dt class="text-slate">Page</dt><dd class="break-all">{{ $enquiry->page_url }}</dd></div>

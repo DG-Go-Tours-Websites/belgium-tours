@@ -25,8 +25,8 @@ class DestinationsTest extends TestCase
 
         $this->assertStringContainsString('<em class="heading-accent">Your Way</em>', $html);
         $section = substr($html, strpos($html, 'aria-labelledby="way-title"'), 20000);
-        $this->assertSame(3, substr_count($section, 'role="tab"'));
-        $this->assertSame(3, substr_count($section, 'role="tabpanel"'));
+        $this->assertSame(4, substr_count($section, 'role="tab"'));
+        $this->assertSame(4, substr_count($section, 'role="tabpanel"'));
         foreach (['self-drive', 'chauffeur-driven', 'coach-tours'] as $slug) {
             $this->assertStringContainsString('href="'.route('tours.show', $slug).'"', $section);
         }

@@ -127,7 +127,7 @@
     </div>
     {{-- Phones: a swipeable scroll-snap carousel (one card at a time, the next card peeks 20px in from the right) with dots; from md up: the three equal columns --}}
     <div class="mt-12" x-data="pageCarousel()">
-    <div x-ref="track" @scroll.passive="update()" tabindex="0" aria-label="Ways to travel, swipe to see more" class="relative flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pr-8 [scrollbar-width:none] motion-reduce:scroll-auto md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:pr-0 [&::-webkit-scrollbar]:hidden">
+    <div x-ref="track" @scroll.passive="update()" tabindex="0" aria-label="Ways to travel, swipe to see more" class="relative flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pr-8 [scrollbar-width:none] motion-reduce:scroll-auto md:grid md:snap-none md:grid-cols-2 xl:grid-cols-4 md:gap-5 md:overflow-visible md:pr-0 [&::-webkit-scrollbar]:hidden">
         @foreach($tourTypes as $t)
             @include('partials.tour-type-card', ['t' => $t, 'cls' => 'w-[calc(100vw-2rem)] shrink-0 snap-start md:w-auto md:shrink'])
         @endforeach

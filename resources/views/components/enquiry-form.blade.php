@@ -90,7 +90,7 @@
                 <label for="{{ $id('nights') }}" class="mb-1.5 block text-sm font-semibold">Nights</label>
                 <select id="{{ $id('nights') }}" name="nights" class="min-h-11 w-full rounded-xl border-2 border-slate/30 bg-white px-3 py-2.5 text-base focus:border-ink focus:outline-none">
                     <option value="">Not sure</option>
-                    @foreach(range(3, 14) as $n)<option value="{{ $n }}">{{ $n === 14 ? '14 or more' : $n }}</option>@endforeach
+                    @foreach(range(1, 14) as $n)<option value="{{ $n }}">{{ $n === 14 ? '14 or more' : $n }}</option>@endforeach
                 </select>
             </div>
         </div>
@@ -104,7 +104,8 @@
                   class="block w-full rounded-xl border-2 border-slate/30 bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none">{{ old('message') }}</textarea>
     </div>
 
-    {{-- Required consent. Exact wording comes from config/gotour.php. Never pre-ticked. --}}
+    {{-- Two separate consents, exact wording from config/gotour.php. Never pre-ticked.
+         1) Terms and Privacy: required. 2) SMS messages: optional ("Consent is not a condition of purchase"). --}}
     <div>
         <div class="flex items-start gap-3">
             <input id="{{ $id('consent') }}" name="consent" type="checkbox" value="1" required x-model="consent" x-ref="consent"
@@ -114,6 +115,14 @@
         </div>
         <p class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('consent')" x-text="fieldError('consent')" role="alert"></p>
         @error('consent')<p class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
+    </div>
+
+    <div>
+        <div class="flex items-start gap-3">
+            <input id="{{ $id('sms_consent') }}" name="sms_consent" type="checkbox" value="1"
+                   class="mt-1 size-5 shrink-0 rounded border-2 border-slate accent-ink">
+            <label for="{{ $id('sms_consent') }}" class="text-[0.8125rem] leading-snug text-slate">{!! \App\Support\Consent::smsHtml() !!}</label>
+        </div>
     </div>
 
     @if($siteKey)

@@ -11,14 +11,25 @@
 return [
     // Bump this whenever the Terms, Privacy or consent wording changes.
     // It is stored with every enquiry as chargeback evidence.
-    'terms_version' => '2026-12-02-v1',
+    'terms_version' => '2026-12-17-v1',
 
     // Exact consent wording. {company} is replaced by the legal company name,
     // the two [[...]] markers become links that open in a new tab.
-    'consent_template' => 'I agree to the [[Terms and Conditions]] and [[Privacy Policy]] provided by {company}. '
-        .'By providing my phone number, I consent to receive SMS messages from {company} regarding my inquiry, '
-        .'booking updates, itinerary updates, reminders, and customer support. Message and data rates may apply. '
-        .'Reply STOP to unsubscribe or HELP for assistance. Consent is not a condition of purchase.',
+    // Checkbox 1 (required): Terms and Privacy.
+    'consent_template' => 'I agree to the [[Terms and Conditions]] and [[Privacy Policy]] provided by {company}.',
+
+    // Checkbox 2 (optional, never required: "Consent is not a condition of purchase"): SMS messages.
+    'sms_consent_template' => 'I agree to receive SMS messages from {company} about my inquiry, booking updates, itinerary updates, '
+        .'reminders, and customer support. Message frequency varies. Message and data rates may apply. '
+        .'Reply STOP to unsubscribe or HELP for assistance. Consent is not a condition of purchase. '
+        .'See our Privacy Policy and Terms and Conditions.', // plain text on purpose: no links in this box
+
+    // Stored copies of the public pages for visitors who are not signed in (App\Http\Middleware\PageCache). They spare the
+    // database when many visitors arrive at once. Refreshed after ttl seconds and after every admin save. PAGE_CACHE=false turns it off.
+    'page_cache' => [
+        'enabled' => env('PAGE_CACHE', true),
+        'ttl' => (int) env('PAGE_CACHE_TTL', 600),
+    ],
 
     // The name shown in the admin panel (sidebar, login, browser tab). The public site keeps the brand name saved in Admin > Settings.
     'admin_name' => 'Go Belgium Trips',

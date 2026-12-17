@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 /**
  * Small list/create/edit/delete screens driven by a field config.
  * Subclasses set $model, $routeBase and return config() + rules().
- * Field types: text, textarea, rich, number, checkbox, image, list (short lines to add, reorder and remove, stored as JSON), gallery (photos with alt text to add, replace, reorder and remove, stored as JSON [image, alt]), relation (a tick-box list that syncs a many-to-many: needs 'relation' = the method name and 'options' = a closure returning id => label).
+ * Field types: text, textarea, rich, number, checkbox, image, faqs (question and answer pairs, stored as JSON), list (short lines to add, reorder and remove, stored as JSON), gallery (photos with alt text to add, replace, reorder and remove, stored as JSON [image, alt]), relation (a tick-box list that syncs a many-to-many: needs 'relation' = the method name and 'options' = a closure returning id => label).
  */
 abstract class CrudController extends Controller
 {
@@ -158,6 +158,17 @@ abstract class CrudController extends Controller
             }
             if ($f['type'] === 'relation') {
                 unset($data[$name]); // a link list, not a column: synced after the record is saved
+                continue;
+            }
+            if ($f['type'] === 'faqs') {
+                // Question/answer pairs in the order shown; a row needs both parts; left alone when the editor was not on the form.
+                unset($data[$name]);
+                if ($request->boolean($name.'_present')) {
+                    $rows = collect((array) $request->input($name, []))->map(fn ($r) => ['question' => trim((string) ($r['question'] ?? '')), 'answer' => trim((string) ($r['answer'] ?? ''))])
+                        ->filter(fn ($r) => $r['question'] !== '' && $r['answer'] !== '')->values()->all();
+                    $data[$name] = $rows ?: null;
+                }
+
                 continue;
             }
             if ($f['type'] === 'list') {

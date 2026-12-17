@@ -40,12 +40,12 @@
         @if($members->isEmpty())
             <p class="mt-10 text-lg text-slate">Our team introductions are coming soon.</p>
         @else
-            <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($members as $m)
-                    <li class="flex flex-col overflow-hidden rounded-3xl bg-paper shadow-card">
+                    <li class="flex flex-col overflow-hidden bg-paper shadow-card">
                         <div class="relative aspect-[4/3] overflow-hidden bg-sky-soft">
                             @if($m->photo)
-                                <x-photo :base="$m->photo" :alt="$m->photo_alt ?: $m->name" sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" fetchpriority="low" :ratio="[1200, 900]" class="absolute inset-0 size-full" />
+                                <x-photo :base="$m->photo" :alt="$m->photo_alt ?: $m->name" sizes="(min-width:1024px) 24vw, (min-width:640px) 45vw, 92vw" fetchpriority="low" :ratio="[1200, 900]" class="absolute inset-0 size-full" />
                             @else
                                 {{-- Neutral avatar until a real, permitted photo is uploaded --}}
                                 <span class="flex size-full items-end justify-center {{ ['bg-sky', 'bg-cream-deep', 'bg-slate/40'][$loop->index % 3] }}" aria-hidden="true">

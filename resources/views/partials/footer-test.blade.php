@@ -30,7 +30,7 @@
             <ul class="mt-5 space-y-1.5">
                 <li><a class="inline-block py-1 hover:text-amber" href="{{ route('destinations.index') }}">Destinations</a></li>
             <li><a class="inline-block py-1 hover:text-amber" href="{{ route('travel-styles.index') }}">Travel styles</a></li>
-                <li><a class="inline-block py-1 hover:text-amber" href="{{ route('journal.index') }}">Travel guides</a></li>
+                <li><a class="inline-block py-1 hover:text-amber" href="{{ route('journal.index') }}">Journal</a></li>
                 <li><a class="inline-block py-1 hover:text-amber" href="{{ route('contact') }}">Contact</a></li>
             </ul>
         </nav>
@@ -52,6 +52,7 @@
         <div class="container-wide flex flex-col gap-3 py-6 text-[0.95rem] text-cream/85 lg:flex-row lg:items-center lg:justify-between">
             <p class="max-sm:text-center">&copy; {{ date('Y') }} {{ $site->company }}. All rights reserved.</p>
             <nav aria-label="Legal" class="flex flex-wrap gap-x-6 gap-y-1 max-sm:hidden">
+                <a class="underline underline-offset-4 hover:text-amber" href="{{ route('journal.index') }}">Journal</a>
                 <a class="underline underline-offset-4 hover:text-amber" href="{{ route('terms') }}">Terms and Conditions</a>
                 <a class="underline underline-offset-4 hover:text-amber" href="{{ route('privacy') }}">Privacy Policy</a>
             </nav>

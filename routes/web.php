@@ -25,6 +25,7 @@ Route::get('/destinations', [DestinationsController::class, 'index'])->name('des
 Route::get('/destinations/{slug}', [DestinationsController::class, 'show'])->name('destinations.show');
 Route::get('/travel-styles', [\App\Http\Controllers\TravelStylesController::class, 'index'])->name('travel-styles.index');
 Route::get('/travel-styles/{slug}', [\App\Http\Controllers\TravelStylesController::class, 'show'])->name('travel-styles.show');
+Route::redirect('/blogs', '/journal', 301);
 Route::get('/journal', [\App\Http\Controllers\JournalController::class, 'index'])->name('journal.index');
 Route::get('/journal/{slug}', [\App\Http\Controllers\JournalController::class, 'show'])->name('journal.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');

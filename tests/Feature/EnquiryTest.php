@@ -86,7 +86,7 @@ class EnquiryTest extends TestCase
         $this->assertSame('+12025550123', $e->phone_e164);
         $this->assertTrue($e->consent_given);
         $this->assertSame(Consent::text(), $e->consent_text);
-        $this->assertStringContainsString('Consent is not a condition of purchase.', $e->consent_text);
+        $this->assertSame('I agree to the Terms and Conditions and Privacy Policy provided by Go Belgium Trips.', $e->consent_text);
         $this->assertSame(config('gotour.terms_version'), $e->terms_version);
         $this->assertNotNull($e->consent_at);
         $this->assertNotEmpty($e->ip_address);
@@ -138,16 +138,51 @@ class EnquiryTest extends TestCase
         $this->assertContains(429, $codes);
     }
 
-    public function test_consent_checkbox_is_rendered_unticked_with_exact_wording(): void
+    public function test_two_separate_unticked_consent_checkboxes_with_exact_wording_and_links(): void
     {
         $html = $this->get('/contact')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<input id="c-consent"[^>]*type="checkbox"(?![^>]*checked)[^>]*>/', $html);
-        foreach ([
-            'provided by Go Belgium Trips. By providing my phone number, I consent to receive SMS messages from Go Belgium Trips regarding my inquiry, booking updates, itinerary updates, reminders, and customer support. Message and data rates may apply. Reply STOP to unsubscribe or HELP for assistance. Consent is not a condition of purchase.',
-            'target="_blank"',
-        ] as $needle) {
-            $this->assertStringContainsString($needle, $html);
-        }
+        // Both boxes exist, neither is pre-ticked, only the Terms box is required.
+        $this->assertMatchesRegularExpression('/<input id="c-consent"[^>]*type="checkbox"(?![^>]*checked)[^>]*required[^>]*>/', $html);
+        $this->assertMatchesRegularExpression('/<input id="c-sms_consent"[^>]*type="checkbox"(?![^>]*checked)(?![^>]*required)[^>]*>/', $html);
+
+        // Box 1.
+        $this->assertStringContainsString('I agree to the <a href="'.route('terms').'"', $html);
+        $this->assertStringContainsString('Privacy Policy</a> provided by Go Belgium Trips.</label>', $html);
+        $this->assertStringNotContainsString('By providing my phone number', $html);
+
+        // Box 2: the closing "See our Privacy Policy and Terms and Conditions." is plain text, not links.
+        $this->assertStringContainsString('I agree to receive SMS messages from Go Belgium Trips about my inquiry, booking updates, itinerary updates, reminders, and customer support. Message frequency varies. Message and data rates may apply. Reply STOP to unsubscribe or HELP for assistance. Consent is not a condition of purchase. See our Privacy Policy and Terms and Conditions.</label>', $html);
+        $sms = substr($html, strpos($html, 'for="c-sms_consent"'));
+        $sms = substr($sms, 0, strpos($sms, '</label>'));
+        $this->assertStringNotContainsString('<a ', $sms);
+        $this->assertStringContainsString('target="_blank"', $html);
+    }
+
+    public function test_sms_consent_is_optional_and_stored_separately(): void
+    {
+        $this->postJson('/enquiry', $this->payload())->assertOk();
+        $e = Enquiry::latest('id')->first();
+        $this->assertTrue($e->consent_given);
+        $this->assertFalse($e->sms_consent);
+        $this->assertNull($e->sms_consent_text);
+        $this->assertNull($e->sms_consent_at);
+
+        $this->postJson('/enquiry', $this->payload(['email' => 'sms@example.com', 'sms_consent' => '1']))->assertOk();
+        $e = Enquiry::where('email', 'sms@example.com')->first();
+        $this->assertTrue($e->sms_consent);
+        $this->assertSame(Consent::smsText(), $e->sms_consent_text);
+        $this->assertStringContainsString('Reply STOP to unsubscribe or HELP for assistance. Consent is not a condition of purchase.', $e->sms_consent_text);
+        $this->assertNotNull($e->sms_consent_at);
+        $this->assertSame(Consent::text(), $e->consent_text);
+        $this->assertSame('I agree to the Terms and Conditions and Privacy Policy provided by Go Belgium Trips.', $e->consent_text);
+    }
+
+    public function test_ticking_only_sms_does_not_replace_the_required_terms_box(): void
+    {
+        $data = $this->payload(['sms_consent' => '1']);
+        unset($data['consent']);
+        $this->postJson('/enquiry', $data)->assertStatus(422)->assertJsonValidationErrors('consent');
+        $this->assertSame(0, Enquiry::count());
     }
 }

@@ -38,7 +38,7 @@ class PackageOriginalPriceTest extends TestCase
         $this->assertStringContainsString(self::EUR.'1,500', $html);
         $this->assertTrue(strpos($html, 'Was from '.self::EUR.'1,800') < strpos($html, self::EUR.'1,500</span>'), 'the crossed-out price comes before the current price (same line)');
         $this->assertStringContainsString('Was from '.self::EUR.'1,800', $html);
-        $this->assertStringNotContainsString('class="pkg-card__from"', $html, 'no plain From label above the current price on a reduced card');
+        $this->assertMatchesRegularExpression('~pkg-card__now">\s*<span class="pkg-card__from">From</span>\s*<span class="pkg-card__amount">'.preg_quote(self::EUR, '~').'1,500</span>\s*<span class="pkg-card__per">pp</span>~u', $html, 'the current price reads From price pp, so both prices carry From');
     }
 
     public function test_no_strikethrough_without_an_original_price_or_when_it_is_not_higher(): void

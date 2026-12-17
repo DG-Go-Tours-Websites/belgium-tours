@@ -78,6 +78,14 @@ class PackageSeeder extends Seeder
             ['Belgium & Netherlands Coach Tour', 'coach-tours', $benl, 10, 'Brussels · Antwerp · Amsterdam', 'bruges-belfry', 'A belfry tower rising above a Belgian old town',
                 'A longer guided journey linking Belgium\'s historic cities with the Netherlands.',
                 ['Two countries, one tour', 'Hotels and transport included', 'Easy social touring']],
+
+            // Rail (SAMPLE: confirm the real itineraries, see CONTENT_TO_CONFIRM.md)
+            ['Belgium by Rail: Brussels, Bruges & Ghent', 'rail-tours', $be, 5, 'Brussels · Bruges · Ghent', 'bruges-canal', 'A canal lined with brick houses and the Belfry tower in Bruges',
+                'Travel between three of Belgium\'s historic cities by train, with rail tickets, hotels and city stops planned for you.',
+                ['City-to-city travel by train', 'Hotels and rail tickets planned for you', 'No driving, no parking']],
+            ['Antwerp & Leuven by Train', 'rail-tours', $be, 4, 'Antwerp · Leuven', 'antwerp-tower', 'The cathedral tower rising above the Grote Markt in Antwerp',
+                'A relaxed rail break linking a port city and a university town, with stays and tickets arranged.',
+                ['Easy rail connections', 'Historic old towns', 'Stays and tickets arranged']],
         ];
 
         $first = [];

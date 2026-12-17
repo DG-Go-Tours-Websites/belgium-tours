@@ -31,8 +31,8 @@
 @include('partials.quiz-hero', [
     'heroTitle' => 'Belgium Trip *Packages*',
     'heroText' => 'Sample trips to start from. Every one can be changed to suit your dates, pace and budget.',
-    'heroImage' => 'images/photos/bruges-canal',
-    'heroAlt' => 'A canal in Bruges lined with old brick houses',
+    'heroImage' => 'images/photos/packages-hero-het-steen',
+    'heroAlt' => 'The medieval stone castle Het Steen beside a bridge in Antwerp under a blue sky',
     'crumb' => 'Packages',
 ])
 

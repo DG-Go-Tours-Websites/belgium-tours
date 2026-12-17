@@ -1,7 +1,7 @@
 {{-- Include with: tourTypes (with packages), eyebrow, heading, sub --}}
 @php
     // Short labels and icons for the tabs; types added later fall back to their name and a compass.
-    $tabIcons = ['self-drive' => 'steering-wheel', 'chauffeur-driven' => 'chauffeur', 'coach-tours' => 'coach'];
+    $tabIcons = ['self-drive' => 'steering-wheel', 'chauffeur-driven' => 'chauffeur', 'coach-tours' => 'coach', 'rail-tours' => 'train'];
     $tabs = $tourTypes->values();
     $first = $tabs->first()?->slug;
 @endphp

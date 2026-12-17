@@ -427,6 +427,8 @@
 .pkg-card__price > .pkg-card__from,
 .pkg-card__price > .pkg-card__was { grid-column: 1 / -1; }
 .pkg-card__price--stack { grid-template-columns: auto; gap: 0.2rem; }
+/* reduced card: "From €X pp" on one line under the crossed-out old price */
+.pkg-card__now { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.5rem; }
 .pkg-card__from,
 .pkg-card__was,
 .pkg-card__per { font-size: 0.8rem; letter-spacing: 0.03em; color: var(--color-ref-muted); }

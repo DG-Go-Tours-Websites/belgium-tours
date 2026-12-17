@@ -7,7 +7,7 @@
                     <p class="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.22em] text-slate">
                         <span class="h-px w-10 bg-amber" aria-hidden="true"></span>{{ $c('blog_eyebrow') ?: 'The Journal' }}
                     </p>
-                    <h2 id="blog-title" class="mt-5 max-w-xl text-heading heading-amber">@heading($c('blog_heading') ?: 'Stories from the *Lowlands.*')</h2>
+                    <h2 id="blog-title" class="mt-5 max-w-xl text-heading heading-amber">@heading($c('blog_heading') ?: 'Stories from *Belgium.*')</h2>
                 </div>
                 <a href="{{ route('journal.index') }}" class="inline-flex min-h-11 items-center gap-2 border-b-2 border-ink/80 text-xs font-semibold uppercase tracking-[0.18em] text-ink hover:border-amber hover:text-amber-ink">
                     {{ $c('blog_all') ?: 'All articles' }} @icon('arrow-up-right', 'size-3.5')

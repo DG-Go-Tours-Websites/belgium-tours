@@ -115,9 +115,9 @@
                 <section aria-labelledby="ov" class="py-8 lg:py-10">
                     <p class="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-ink"><span class="h-px w-10 bg-amber"></span>The trip</p><h2 id="ov" class="text-heading">@heading('Overview')</h2>
                     @if($package->description)<div class="prose-page mt-4 !max-w-none">{!! $package->description !!}</div>@endif
-                    <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:flex lg:gap-3">
+                    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
                         @foreach($facts as $f)
-                            <li class="flex min-w-0 items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4 lg:flex-auto lg:gap-3 lg:px-3">
+                            <li class="flex min-w-0 items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4">
                                 <span class="grid size-12 shrink-0 place-items-center rounded-full bg-amber/25 text-amber-ink" aria-hidden="true">@icon($f['icon'], 'size-6')</span>
                                 <div class="min-w-0"><span class="block text-xs font-semibold uppercase tracking-[0.18em] text-slate">{{ $f['label'] }}</span><span class="block font-display text-lg leading-snug text-ink">{{ $f['value'] }}</span></div>
                             </li>
@@ -134,15 +134,15 @@
             @endif
 
             @if($package->inclusions || $package->exclusions)
-                <section class="grid gap-6 py-8 sm:grid-cols-2 lg:py-10">
+                <section class="grid gap-6 py-8 lg:py-10">
                     @if($package->inclusions)
-                        <div class="rounded-3xl border border-ink/10 bg-cream p-6">
+                        <div class="border border-sky-hover/60 bg-sky/60 p-6 sm:p-8">
                             <h2 class="font-display text-2xl">Included</h2>
-                            <ul class="mt-4 space-y-3">@foreach($package->inclusions as $i)<li class="flex items-start gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-aqua text-ink">@icon('check', 'size-3.5')</span><span>{{ $i }}</span></li>@endforeach</ul>
+                            <ul class="mt-4 space-y-3">@foreach($package->inclusions as $i)<li class="flex items-start gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-amber-ink text-white">@icon('check', 'size-3.5')</span><span>{{ $i }}</span></li>@endforeach</ul>
                         </div>
                     @endif
                     @if($package->exclusions)
-                        <div class="rounded-3xl bg-ink/5 p-6">
+                        <div class="bg-ink/5 p-6 sm:p-8">
                             <h2 class="font-display text-2xl">@heading('Not included')</h2>
                             <ul class="mt-4 space-y-3">@foreach($package->exclusions as $i)<li class="flex items-start gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-red-100 text-red-700">@icon('x', 'size-3.5')</span><span>{{ $i }}</span></li>@endforeach</ul>
                         </div>

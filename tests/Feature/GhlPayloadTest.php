@@ -60,6 +60,7 @@ class GhlPayloadTest extends TestCase
         $this->assertSame('Yes', $byName['Consent Given']);
         $this->assertArrayHasKey('Consent Timestamp', $byName);
         $this->assertArrayHasKey('Consent Text Version', $byName);
+        $this->assertSame('No', $byName['SMS Consent']); // the optional SMS box was left unticked in this request
         $this->assertArrayHasKey('Quiz Answers', $byName);
         $this->assertSame('+12025550123', $payload['phone']);
         $this->assertContains('form: '.$form, $payload['tags']);

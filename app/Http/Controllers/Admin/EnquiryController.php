@@ -106,7 +106,7 @@ class EnquiryController extends Controller
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             fputcsv($out, ['ID', 'Received', 'Form', 'Status', 'First name', 'Last name', 'Email', 'Phone', 'Package', 'Tour type', 'Travel date', 'Second quote', 'Message',
-                'Quiz answers', 'UTM source (last)', 'UTM medium (last)', 'UTM campaign (last)', 'GCLID (last)', 'UTM source (first)', 'GCLID (first)', 'Consent at', 'Terms version', 'IP', 'Page URL', 'GHL status']);
+                'Quiz answers', 'UTM source (last)', 'UTM medium (last)', 'UTM campaign (last)', 'GCLID (last)', 'UTM source (first)', 'GCLID (first)', 'Consent at', 'SMS consent', 'Terms version', 'IP', 'Page URL', 'GHL status']);
             $query->chunk(200, function ($rows) use ($out) {
                 foreach ($rows as $e) {
                     fputcsv($out, array_map(fn ($v) => $this->csvSafe($v), [
@@ -115,7 +115,7 @@ class EnquiryController extends Controller
                         $e->answers ? json_encode($e->answers) : '',
                         $e->tracking_last['utm_source'] ?? '', $e->tracking_last['utm_medium'] ?? '', $e->tracking_last['utm_campaign'] ?? '', $e->tracking_last['gclid'] ?? '',
                         $e->tracking_first['utm_source'] ?? '', $e->tracking_first['gclid'] ?? '',
-                        $e->consent_at, $e->terms_version, $e->ip_address, $e->page_url, $e->ghl_status,
+                        $e->consent_at, $e->sms_consent ? 'Yes' : 'No', $e->terms_version, $e->ip_address, $e->page_url, $e->ghl_status,
                     ]));
                 }
             });

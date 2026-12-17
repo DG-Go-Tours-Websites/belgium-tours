@@ -68,3 +68,11 @@ The two photos in the home page Tailor-made section (public/images/photos/tailor
 ## About Us mega menu photos (2026-11-27)
 - `public/images/photos/about-menu-ypres/village/fens/namur/marsh-480/800/1280.webp`: five 1920x1080 photos supplied by the client (a cloth hall and belfry on a market square at dusk, left panel; a castle, river and stone bridge village, About Us; a boardwalk across misty moorland, Meet Our Team; an aerial view of a citadel above two rivers, Testimonials; a coastal marsh with two storks, FAQs). They look AI-generated or edited. Author, source and licence NOT yet confirmed (check the tool's terms and that the places are accurate before launch). Used in the header's About Us menu (desktop and phone) and, for the four page photos (village, fens, namur, marsh, which also have a 1600 px size), as the banner of About Us, Meet Our Team, Testimonials and FAQs. The ypres photo (also with a 1600 px size) is the banner of the Contact page. No place names are claimed.
 
+
+- `public/images/photos/tailor-about-1-*` (Basilica of Saint Nicholas, Amsterdam, evening reflection) and `tailor-about-2-*` (Gravensteen, Ghent): client-supplied for the About Us "Tailor-made in Belgium" section (2026-12-17). Source and licence NOT confirmed; the first photo shows a Netherlands landmark.
+
+- `public/images/photos/sets-apart-bruges-boat-*` (sightseeing boat on a Bruges canal): client-supplied for the About Us "What Sets Us Apart" photo (2026-12-17). Source and licence NOT confirmed.
+
+- `public/images/photos/journal-hero-ardennes-*` (forest valley at sunset with yellow broom, mist and orange sky): client-supplied for the Journal page header (2026-12-17). Source and licence NOT confirmed.
+
+- `public/images/photos/packages-hero-het-steen-*` (Het Steen castle, Antwerp, blue sky): client-supplied for the `/packages` photo hero (2026-12-17). Source and licence NOT confirmed.

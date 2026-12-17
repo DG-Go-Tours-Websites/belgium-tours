@@ -54,7 +54,7 @@
                                 <h3 class="mt-1.5 text-3xl text-white"><a href="{{ route('destinations.show', $e->slug) }}" class="after:absolute after:inset-0">{{ $e->name }}</a></h3>
                                 <div class="mt-3 border-t border-white/30 pt-3">
                                     @if($e->description)<p class="line-clamp-2 text-xs leading-relaxed text-white/85">{{ $e->description }}</p>@endif
-                                    <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-white">Discover {{ $e->name }} @icon('arrow-right', 'size-3.5 transition-transform group-hover:translate-x-1')</p>
+                                    <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-white">{{ $e->slug === 'ardennes' ? 'Discover the Ardennes' : 'Discover '.$e->name }} @icon('arrow-right', 'size-3.5 transition-transform group-hover:translate-x-1')</p>
                                 </div>
                             </div>
                         </article>

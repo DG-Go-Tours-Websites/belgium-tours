@@ -64,3 +64,7 @@ Nothing here has been invented as fact. Each item is a visible placeholder or an
 - [ ] Home "Three Ways to Travel" background video (`public/media/ways-loop.*`): supplied by the client from a Canva design. Confirm the clips in it (Canva stock, AI-generated or own footage) are licensed for commercial web use; otherwise replace the video.
 - [ ] Meet Our Team page: the three team entries (Admin > Team) are placeholders. Add the real people (name, role, short intro, a photo they have agreed to), untick "placeholder" and, in Admin > Pages > Meet Our Team, untick "hide from Google" so the page can be indexed.
 - [ ] About Us menu: the short descriptions and the "Plan with Peace of Mind" intro text in the mega menu are general wording; check they suit the business.
+
+## Rail Tours (added 2026-12-17)
+- The Rail Tours tour type (wording, "Best for" line, photo `liege-guillemins`) and its two SAMPLE packages ("Belgium by Rail: Brussels, Bruges & Ghent", "Antwerp & Leuven by Train") are starting points: [CONFIRM: real rail itineraries, inclusions (tickets, hotels, guide), durations, prices]. No prices are set ("Price on request").
+- The quiz's travel-style question has no rail answer yet, so the Rail Tours page does not pre-answer it. [CONFIRM: whether to add a "By train" answer.]

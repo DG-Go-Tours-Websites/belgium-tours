@@ -3,7 +3,7 @@
 <section class="bg-white py-16 sm:py-24" aria-labelledby="apart-title">
     <div class="container-page grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
         <div class="relative h-[26rem] overflow-hidden shadow-card sm:h-[32rem] lg:order-last lg:h-[36rem]">
-            <x-photo base="images/photos/bruges-canal" alt="A canal lined with brick houses and the Belfry tower in Bruges" :widths="[480, 800, 1280, 1600]" sizes="(min-width:1024px) 600px, 92vw" fetchpriority="low" class="absolute inset-0 size-full" />
+            <x-photo base="images/photos/sets-apart-bruges-boat" alt="A sightseeing boat full of visitors on a Bruges canal between red-brick buildings and autumn trees" :ratio="[1, 1]" :widths="[480, 800, 1280, 1600]" sizes="(min-width:1024px) 600px, 92vw" fetchpriority="low" class="absolute inset-0 size-full" />
         </div>
 
         <div>
