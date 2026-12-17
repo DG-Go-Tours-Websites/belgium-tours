@@ -172,8 +172,8 @@ class HomepageTestPageTest extends TestCase
             $this->get(route($route))->assertOk();
         }
         $page = $this->get('/tours')->assertOk()->getContent();
-        foreach (['self-drive', 'chauffeur-driven', 'coach-tours'] as $slug) {
-            $this->assertStringContainsString('href="'.route('tours.show', $slug).'" class="after:absolute', $page);
+        foreach (['self-drive', 'chauffeur-driven', 'coach-tours', 'rail-tours'] as $slug) {
+            $this->assertStringContainsString('href="'.route('tours.show', $slug).'" class="hover:text-amber"', $page);
         }
         $this->get('/sitemap.xml')->assertSee('<loc>'.route('tours.index').'</loc>', false);
     }
