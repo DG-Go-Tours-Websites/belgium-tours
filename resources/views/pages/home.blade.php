@@ -192,7 +192,7 @@
                 @php $place = $places->get(mb_strtolower(trim($tile['name']))); @endphp
                 <li class="gal-tile">
                     <{{ $place ? 'a' : 'div' }} @if($place) href="{{ route('packages.index', ['experience' => $place->slug]) }}" @else tabindex="0" @endif class="gal-link">
-                        <x-photo :base="$tile['image']" :alt="$tile['name']" sizes="(min-width:1024px) 33vw, 50vw" fetchpriority="low" :ratio="[1600, 1067]" class="absolute inset-0 size-full" style="object-position: {{ $place && $place->image === $tile['image'] ? ($place->image_focus ?: '50% 50%') : '50% 50%' }}" />
+                        <x-photo :base="$tile['image']" :alt="$tile['name']" sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 85vw" fetchpriority="low" :ratio="[1600, 1067]" class="absolute inset-0 size-full" style="object-position: {{ $place && $place->image === $tile['image'] ? ($place->image_focus ?: '50% 50%') : '50% 50%' }}" />
                         <span class="gal-cap" aria-hidden="true"><span>{{ $tile['name'] }}</span></span>
                     </{{ $place ? 'a' : 'div' }}>
                 </li>

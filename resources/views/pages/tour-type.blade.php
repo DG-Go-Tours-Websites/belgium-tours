@@ -68,7 +68,7 @@
         {{-- Photo cards like the home "Three Ways to Travel" cards (shared partial): two across from sm up, stacked on phones --}}
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($others as $o)
-                @include('partials.tour-type-card', ['t' => $o])
+                @include('partials.tour-type-card', ['t' => $o, 'discover' => true])
             @endforeach
         </div>
     </div></section>

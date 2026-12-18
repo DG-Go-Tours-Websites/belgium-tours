@@ -49,4 +49,18 @@ class TourTypesHeadlineTest extends TestCase
         $this->assertStringNotContainsString('Get a Quote', $cards);
         $this->assertGreaterThanOrEqual(4, substr_count($home, '>Get a Quote</button>')); // the home cards keep their quote buttons
     }
+
+    public function test_other_ways_band_on_a_tour_type_page_links_to_the_other_types(): void
+    {
+        $this->seed(\Database\Seeders\ContentSeeder::class);
+
+        $html = $this->get('/tours/self-drive')->assertOk()->getContent();
+        $band = substr($html, strpos($html, 'id="others-title"'));
+        $band = substr($band, 0, strpos($band, '</section>'));
+
+        $this->assertStringContainsString('Discover Chauffeur-Driven', $band);
+        $this->assertStringContainsString('Discover Coach Tours', $band);
+        $this->assertStringNotContainsString('>Get a Quote</button>', $band);
+        $this->assertStringContainsString('href="' . route('tours.show', 'coach-tours') . '"', $band);
+    }
 }

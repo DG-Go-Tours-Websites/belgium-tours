@@ -158,6 +158,23 @@
     .gal-tile:nth-child(5) { grid-area: 3 / 2; }
     .gal-tile:nth-child(6) { grid-area: 2 / 3 / 4 / 4; }
 }
+/* Phones (below 640px): a swipeable scroll-snap row instead of the grid; each tile is 100% - 2rem wide with a 12px gap, so the next photo peeks in about 20px on the right.
+   The track is "relative" so nothing inside it can stretch the page sideways. */
+@media (max-width: 639px) {
+    .gal-grid {
+        position: relative;
+        display: flex;
+        grid-template: none;
+        aspect-ratio: auto;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+    .gal-grid::-webkit-scrollbar { display: none; }
+    .gal-tile { flex: 0 0 calc(100% - 2rem); aspect-ratio: 4 / 5; scroll-snap-align: start; }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) { .gal-grid { scroll-behavior: smooth; } }
 .gal-link { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--color-ink); }
 .gal-link:focus-visible { outline: 3px solid var(--color-amber); outline-offset: 2px; }
 .gal-cap {
