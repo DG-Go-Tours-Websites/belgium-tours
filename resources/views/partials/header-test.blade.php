@@ -21,7 +21,7 @@
     // The Destinations and Travel Styles menus: every active destination / travel style, each with its published trip count.
     $navDestinations = \App\Models\Experience::active()->withCount(['packages' => fn ($q) => $q->where('is_published', true)])->get();
     $navStyles = \App\Models\TravelStyle::active()->withCount(['packages' => fn ($q) => $q->where('is_published', true)])->get();
-    $link = 'nav-link relative inline-flex min-h-11 items-center gap-1 px-2.5 text-[0.95rem] font-medium min-[1100px]:px-3.5 min-[1100px]:text-base xl:px-4 2xl:px-5 text-ink hover:text-ink/70';
+    $link = 'nav-link relative inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-2 text-[0.9rem] font-medium min-[1150px]:px-3.5 min-[1150px]:text-base xl:px-4 2xl:px-5 text-ink hover:text-ink/70';
     // Tour Types, Destinations, Travel Styles and About Us are LINKS to their own page that also open a mega menu on hover or keyboard focus.
     // Where there is no hover (touch screens), the first tap only opens the menu and a second tap goes to the page (wasOpen = was it open before this tap).
     // Pages with a photo hero (@section('hero')) start transparent with white text; all other pages get the solid bar from the start.

@@ -28,7 +28,7 @@
                     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-white via-white/75 to-white/80" aria-hidden="true"></div>
                     <span class="grid size-20 place-items-center rounded-full border-2 border-amber bg-white text-slate shadow-card [&_svg]:![stroke-width:1.25]">@icon($ic, 'size-9')</span>
                     <h3 class="mt-7 max-w-[12rem] font-display text-[1.4rem] font-semibold leading-tight text-ink">{{ $title }}</h3>
-                    <p class="mt-5 line-clamp-3 text-[0.97rem] font-medium leading-relaxed text-ink xl:text-[0.92rem]">{{ $text }}</p>
+                    <p class="mt-5 line-clamp-none md:line-clamp-3 text-[0.97rem] font-medium leading-relaxed text-ink xl:text-[0.92rem]">{{ $text }}</p>
                 </article>
             @endforeach
         </div>
