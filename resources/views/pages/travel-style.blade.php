@@ -14,7 +14,7 @@
         '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Travel styles', 'item' => route('travel-styles.index')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Travel Styles', 'item' => route('travel-styles.index')],
             ['@type' => 'ListItem', 'position' => 3, 'name' => $style->name, 'item' => route('travel-styles.show', $style->slug)],
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
@@ -32,7 +32,7 @@
     'heroImage' => $heroPhoto,
     'heroAlt' => ($style->hero_image ? $style->hero_image_alt : $style->image_alt) ?: $style->name,
     'heroButton' => [$style->hero_button_label, $style->hero_button_link],
-    'crumbMid' => [route('travel-styles.index'), 'Travel styles'],
+    'crumbMid' => [route('travel-styles.index'), 'Travel Styles'],
     'crumb' => $style->name,
 ])
 

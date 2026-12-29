@@ -21,7 +21,8 @@
         '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => $type->name, 'item' => route('tours.show', $type->slug)],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tour Types', 'item' => route('tours.index')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $type->name, 'item' => route('tours.show', $type->slug)],
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
@@ -37,6 +38,7 @@
     'heroImage' => $heroPhoto,
     'heroAlt' => ($type->hero_image ? $type->hero_image_alt : $type->image_alt) ?: $type->name,
     'heroButton' => [$type->hero_button_label, $type->hero_button_link],
+    'crumbMid' => [route('tours.index'), 'Tour Types'],
     'crumb' => $type->name,
 ])
 

@@ -6,6 +6,16 @@
 @section('footer_flush', '1')
 @if($page->noindex)@section('noindex', '1')@endif
 
+@push('schema')
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $page->title, 'item' => route('contact')],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+@endpush
+
 @section('content')
 {{-- Same photo hero as the other pages: headline on the left, the main quiz form on the right --}}
 @include('partials.quiz-hero', [

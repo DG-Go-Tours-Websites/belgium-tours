@@ -11,7 +11,7 @@
         '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Travel styles', 'item' => route('travel-styles.index')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Travel Styles', 'item' => route('travel-styles.index')],
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 @endpush
@@ -25,7 +25,7 @@
     'heroAlt' => $page->block('hero_image_alt', $d['hero_image_alt']),
     'heroButton' => [$page->block('hero_button_label'), $page->block('hero_button_link')],
     'heroAccents' => true,
-    'crumb' => 'Travel styles',
+    'crumb' => 'Travel Styles',
 ])
 
 {{-- Same tile grid as the Destinations page (see pages/destinations.blade.php) --}}

@@ -5,6 +5,16 @@
 @section('hero', '1')
 @if($page->noindex)@section('noindex', '1')@endif
 
+@push('schema')
+    <script type="application/ld+json">{!! json_encode([
+        '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'About Us', 'item' => route('about')],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+@endpush
+
 @section('content')
 @include('partials.quiz-hero', [
     'heroTitle' => $page->block('hero_headline', 'About *Us*'),
