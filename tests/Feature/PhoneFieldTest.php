@@ -63,9 +63,12 @@ class PhoneFieldTest extends TestCase
         $this->postJson('/enquiry', $this->payload(['country' => 'IE', 'phone' => '+353 12345']))->assertStatus(422)->assertJsonPath('errors.phone.0', 'Please enter a valid phone number (8 to 9 digits).');
     }
 
-    public function test_letters_and_symbols_are_stripped_on_the_server_too(): void
+    public function test_letters_and_symbols_are_refused_on_the_server_not_stripped(): void
     {
-        $this->postJson('/enquiry', $this->payload(['phone' => '+1 212-abc-555-1234!!']))->assertOk();
+        // The browser only ever sends digits; a request with letters or symbols did not come from the form, so it is refused (EmailAndPhoneValidationTest has the full list).
+        $this->postJson('/enquiry', $this->payload(['phone' => '+1 212-abc-555-1234!!']))->assertStatus(422)->assertJsonValidationErrors('phone');
+        $this->assertSame(0, Enquiry::count());
+        $this->postJson('/enquiry', $this->payload(['phone' => '+1 (212) 555-1234']))->assertOk();
         $this->assertSame('+12125551234', Enquiry::firstOrFail()->phone_e164);
         $this->assertSame('2125551234', EnquiryRequest::nationalDigits('+1 (212) 555-1234', 'US'));
     }

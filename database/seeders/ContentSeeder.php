@@ -171,7 +171,7 @@ class ContentSeeder extends Seeder
             ],
             'destinations' => [
                 'title' => 'Destinations',
-                'seo_title' => 'Belgium Destinations: Bruges, Ghent, Brussels and More | Go Belgium Trips',
+                'seo_title' => 'Destinations: Bruges, Ghent & More | Go Belgium Trips',
                 'meta' => 'Bruges, Ghent, Brussels, Antwerp, Leuven and the Ardennes. Pick a place and see the Belgium tours that go there.',
                 'content' => [
                     'hero_headline' => 'Destinations worth *slowing down* for',

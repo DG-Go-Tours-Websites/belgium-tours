@@ -12,7 +12,7 @@
 
 @push('schema')
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
+        "\x40context" => 'https://schema.org',
         '@type' => 'FAQPage',
         'mainEntity' => $faqs->map(fn ($f) => [
             '@type' => 'Question', 'name' => $f->question,

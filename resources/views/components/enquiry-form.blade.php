@@ -61,11 +61,13 @@
                    value="{{ old('phone') }}" placeholder="Phone number"
                    @input="onPhoneInput()" @keydown="onPhoneKeydown($event)" @focus="phoneCaret()" @click="phoneCaret()" @blur="phoneBlur()"
                    x-bind:aria-invalid="fieldError('phone') ? 'true' : 'false'"
+                   x-bind:aria-describedby="fieldError('phone') ? '{{ $id('phone') }}-error' : (fieldError('country') ? '{{ $id('phone') }}-country-error' : null)"
+                   @error('phone') aria-describedby="{{ $id('phone') }}-server-error" @enderror
                    class="block min-h-11 w-full min-w-0 rounded-xl border-2 border-slate/30 bg-white px-3.5 py-2.5 text-base placeholder:text-slate/60 focus:border-ink focus:outline-none">
         </div>
-        <p class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('phone')" x-text="fieldError('phone')" role="alert"></p>
-        <p class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('country')" x-text="fieldError('country')" role="alert"></p>
-        @error('phone')<p class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
+        <p id="{{ $id('phone') }}-error" class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('phone')" x-text="fieldError('phone')" role="alert"></p>
+        <p id="{{ $id('phone') }}-country-error" class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('country')" x-text="fieldError('country')" role="alert"></p>
+        @error('phone')<p id="{{ $id('phone') }}-server-error" class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
     </div>
 
     <x-field class="ef-date" :id="$id('travel_date')" name="travel_date" type="date" :min="now()->format('Y-m-d')" :label="$mode === 'modal' ? 'Travel date' : 'Approximate travel date'" autocomplete="off" onclick="try { this.showPicker() } catch (e) {}" />
@@ -110,11 +112,13 @@
         <div class="flex items-start gap-3">
             <input id="{{ $id('consent') }}" name="consent" type="checkbox" value="1" required x-model="consent" x-ref="consent"
                    x-bind:aria-invalid="fieldError('consent') ? 'true' : 'false'"
+                   x-bind:aria-describedby="fieldError('consent') ? '{{ $id('consent') }}-error' : null"
+                   @error('consent') aria-describedby="{{ $id('consent') }}-server-error" @enderror
                    class="mt-1 size-5 shrink-0 rounded border-2 border-slate accent-ink">
             <label for="{{ $id('consent') }}" class="text-[0.8125rem] leading-snug text-slate">{!! \App\Support\Consent::html() !!}</label>
         </div>
-        <p class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('consent')" x-text="fieldError('consent')" role="alert"></p>
-        @error('consent')<p class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
+        <p id="{{ $id('consent') }}-error" class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('consent')" x-text="fieldError('consent')" role="alert"></p>
+        @error('consent')<p id="{{ $id('consent') }}-server-error" class="mt-1 text-sm font-semibold text-red-800">{{ $message }}</p>@enderror
     </div>
 
     <div>

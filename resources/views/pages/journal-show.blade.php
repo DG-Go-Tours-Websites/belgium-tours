@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
 @section('hero', '1')
-@section('title', $post->title.' | The Journal | '.$site->brand)
+@section('title', $post->title.' | '.$site->brand)
 @section('description', (string) ($post->excerpt ?? ''))
 @if($post->is_placeholder)@section('noindex', '1')@endif
 
 @push('schema')
     @if(! empty($post->faqs))
         <script type="application/ld+json">{!! json_encode([
-            '@context' => 'https://schema.org', '@type' => 'FAQPage',
+            "\x40context" => 'https://schema.org', '@type' => 'FAQPage',
             'mainEntity' => collect($post->faqs)->map(fn ($f) => ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]])->all(),
         ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endif
     <script type="application/ld+json">{!! json_encode(array_filter([
-        '@context' => 'https://schema.org', '@type' => 'BlogPosting',
+        "\x40context" => 'https://schema.org', '@type' => 'BlogPosting',
         'headline' => $post->title,
         'description' => $post->excerpt,
         'image' => $post->image ? asset($post->image.'-1280.webp') : null,
@@ -23,7 +23,7 @@
         'publisher' => ['@type' => 'Organization', 'name' => $site->brand],
     ]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+        "\x40context" => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Journal', 'item' => route('journal.index')],

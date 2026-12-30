@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $style->seo_title ?: $style->name.': a Belgium travel style | '.$site->brand)
+@section('title', $style->seo_title ?: $style->name.' in Belgium | '.$site->brand)
 @section('description', $style->meta_description ?: \Illuminate\Support\Str::limit(strip_tags((string) ($style->intro ?: $style->description)), 155))
 @section('hero', '1')
 @php
@@ -11,7 +11,7 @@
 
 @push('schema')
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+        "\x40context" => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Travel Styles', 'item' => route('travel-styles.index')],

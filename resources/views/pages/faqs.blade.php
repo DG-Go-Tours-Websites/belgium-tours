@@ -7,14 +7,14 @@
 
 @push('schema')
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org', '@type' => 'FAQPage',
+        "\x40context" => 'https://schema.org', '@type' => 'FAQPage',
         'mainEntity' => $faqs->map(fn ($f) => [
             '@type' => 'Question', 'name' => $f->question,
             'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer],
         ])->values(),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+        "\x40context" => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'FAQs', 'item' => route('faqs')],

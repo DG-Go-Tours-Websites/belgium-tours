@@ -30,7 +30,7 @@
     $mLink = 'flex min-h-12 flex-1 items-center text-[0.95rem] font-semibold uppercase tracking-[0.08em] text-ink';
     $mToggle = '-mr-3 grid size-12 shrink-0 place-items-center text-ink [&[aria-expanded=true]>svg]:rotate-180';
 @endphp
-<header class="{{ $overlay ? 'nav-overlay ' : '' }}sticky top-0 z-40 bg-bar transition-colors duration-200 [&.is-open]:bg-white" :class="open && 'is-open'" x-data="{ open: false, menu: null, wasOpen: null }" @keydown.escape.window="open = false; menu = null" @mouseleave="menu = null" @focusout="if (! $el.contains($event.relatedTarget)) menu = null">
+<header class="{{ $overlay ? 'nav-overlay ' : '' }}sticky top-0 z-40 bg-bar transition-colors duration-200 [&.is-open]:bg-white" :class="open && 'is-open'" x-data="{ open: false, menu: null, wasOpen: null }" x-trap.noautofocus.inert="open && window.matchMedia('(max-width: 1023px)').matches" @keydown.escape.window="open = false; menu = null" @mouseleave="menu = null" @focusout="if (! $el.contains($event.relatedTarget)) menu = null">
     {{-- Contact strip: solid charcoal band, phone and email on the left, outlined "Get a Quote" on the right (hidden once scrolled) --}}
     <div class="hidden border-b border-ink/10 bg-cream text-ink [.is-scrolled_&]:hidden lg:block">
         <div class="container-wide flex h-12 items-center justify-between gap-6">

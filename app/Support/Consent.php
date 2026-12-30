@@ -51,8 +51,8 @@ class Consent
     {
         $t = str_replace('{company}', e(self::company()), e($template));
 
-        $terms = '<a href="'.e(route('terms')).'" target="_blank" rel="noopener" class="underline decoration-amber decoration-2 underline-offset-2 font-semibold">Terms and Conditions</a>';
-        $privacy = '<a href="'.e(route('privacy')).'" target="_blank" rel="noopener" class="underline decoration-amber decoration-2 underline-offset-2 font-semibold">Privacy Policy</a>';
+        $terms = '<a href="'.e(route('terms')).'" target="_blank" rel="noopener" aria-label="Terms and Conditions (opens in a new tab)" class="underline decoration-amber decoration-2 underline-offset-2 font-semibold">Terms and Conditions</a>';
+        $privacy = '<a href="'.e(route('privacy')).'" target="_blank" rel="noopener" aria-label="Privacy Policy (opens in a new tab)" class="underline decoration-amber decoration-2 underline-offset-2 font-semibold">Privacy Policy</a>';
 
         $t = str_replace('[[Terms and Conditions]]', $terms, $t);
 

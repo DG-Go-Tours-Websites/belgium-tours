@@ -9,8 +9,10 @@
            @if($autocomplete) autocomplete="{{ $autocomplete }}" @endif
            value="{{ old($name) }}"
            x-bind:aria-invalid="fieldError('{{ $name }}') ? 'true' : 'false'"
+           x-bind:aria-describedby="fieldError('{{ $name }}') ? '{{ $attributes->get('id', $name) }}-error' : null"
+           @error($name) aria-describedby="{{ $attributes->get('id', $name) }}-server-error" @enderror
            {{ $attributes->except(['class', 'id'])->merge(['class' => 'block min-h-11 w-full rounded-xl border-2 border-slate/30 bg-white px-3.5 py-2.5 text-base placeholder:text-slate/60 focus:border-ink focus:outline-none']) }}>
     @if($hint)<p class="mt-1 text-xs text-slate">{{ $hint }}</p>@endif
-    <p class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('{{ $name }}')" x-text="fieldError('{{ $name }}')" role="alert"></p>
-    @error($name)<p class="mt-1 text-sm font-semibold text-red-800" x-show="!fieldError('{{ $name }}')">{{ $message }}</p>@enderror
+    <p id="{{ $attributes->get('id', $name) }}-error" class="mt-1 text-sm font-semibold text-red-800" x-show="fieldError('{{ $name }}')" x-text="fieldError('{{ $name }}')" role="alert"></p>
+    @error($name)<p id="{{ $attributes->get('id', $name) }}-server-error" class="mt-1 text-sm font-semibold text-red-800" x-show="!fieldError('{{ $name }}')">{{ $message }}</p>@enderror
 </div>

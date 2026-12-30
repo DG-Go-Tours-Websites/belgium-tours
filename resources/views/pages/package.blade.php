@@ -9,7 +9,7 @@
 
 @push('schema')
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
+        "\x40context" => 'https://schema.org', '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Packages', 'item' => route('packages.index')],
@@ -17,7 +17,7 @@
         ],
     ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     <script type="application/ld+json">{!! json_encode(array_filter([
-        '@context' => 'https://schema.org', '@type' => 'TouristTrip',
+        "\x40context" => 'https://schema.org', '@type' => 'TouristTrip',
         'name' => $package->title,
         'description' => strip_tags((string) $package->summary),
         'image' => $package->hero_image ? asset($package->hero_image.'-1600.webp') : null,
@@ -27,7 +27,7 @@
     ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @if($package->faqs)
     <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org', '@type' => 'FAQPage',
+        "\x40context" => 'https://schema.org', '@type' => 'FAQPage',
         'mainEntity' => collect($package->faqs)->map(fn ($f) => ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]])->values(),
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @endif

@@ -43,8 +43,9 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <script type="application/ld+json">{!! json_encode([
-        '@context' => 'https://schema.org',
+    {{-- Written "\x40context" on purpose: Blade turns a literal @context into its own directive and breaks the JSON. --}}
+    <script type="application/ld+json">{!! json_encode(array_filter([
+        "\x40context" => 'https://schema.org',
         '@type' => 'TravelAgency',
         'name' => $site->brand,
         'legalName' => $site->company,
@@ -54,7 +55,7 @@
         'email' => $site->email ?: null,
         'address' => $site->address ? ['@type' => 'PostalAddress', 'streetAddress' => $site->address] : null,
         'sameAs' => array_values(array_filter([$site->facebook, $site->instagram])) ?: null,
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    ], fn ($v) => $v !== null), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
     @stack('schema')
     {{-- Custom code from Admin > Header & Footer, output exactly as saved --}}
     {!! \App\Support\Snippets::render('head') !!}

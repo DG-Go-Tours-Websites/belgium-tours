@@ -10,7 +10,7 @@
              x-init="window.quizIcons = @js(\App\Support\Icons::all()); window.quizIconBase = @js(asset('images/quiz-icons'))">
             <template x-if="!onContact">
                 <div class="text-center">
-                    <p class="font-serif text-base leading-snug text-ink sm:text-lg" x-text="step.question" aria-live="polite"></p>
+                    <p data-quiz-question tabindex="-1" class="font-serif text-base leading-snug text-ink outline-none sm:text-lg" x-text="step.question" aria-live="polite"></p>
 
                     <template x-if="step.type === 'tiles'">
                         <div class="mt-5 grid gap-3" :class="step.options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'">

@@ -112,7 +112,16 @@ Alpine.data('enquiryForm', (config = {}) => ({
     },
     phoneValid() {
         const n = this.nat.length;
-        return n >= this.meta().min && n <= this.meta().max;
+        if (n < this.meta().min || n > this.meta().max) return false;
+        // the same checks as the server: not every digit alike, and for +1 an area code and exchange that start with 2-9
+        if (/^(\d)\1+$/.test(this.nat)) return false;
+        return this.meta().dial !== '1' || (this.nat[0] >= '2' && this.nat[3] >= '2');
+    },
+    /* The same plain-address rule as the server (EnquiryRequest::EMAIL_PATTERN), so a typo is caught before anything is sent. */
+    emailValid(v) {
+        const e = String(v || '').trim().toLowerCase();
+        if (!/^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(e)) return false;
+        return !['invalid', 'test', 'localhost', 'local', 'example', 'internal', 'lan', 'home', 'corp'].includes(e.slice(e.lastIndexOf('.') + 1));
     },
     initPhone() {
         if (!this.$refs.phone) return;
@@ -194,6 +203,13 @@ Alpine.data('enquiryForm', (config = {}) => ({
         this.errors = {};
         this.generalError = '';
 
+        const email = this.$refs.phone?.form?.querySelector('input[name="email"]');
+        if (email && !this.emailValid(email.value)) {
+            this.errors = { email: ['Please enter a valid email address.'] };
+            email.focus();
+            return;
+        }
+
         // The number has to be complete before anything is sent (and before the quiz moves on): exactly the digits the selected country needs.
         if (!this.phoneValid()) {
             this.errors = { phone: [this.phoneMessage()] };
@@ -269,7 +285,13 @@ Alpine.data('quiz', (allSteps, preset = {}, tourType = '') => {
     });
     const steps = allSteps.filter((s) => !(s.key in answers));
 
+    // The quiz panel itself, kept outside the reactive data (Alpine must not wrap a DOM node in a proxy).
+    let rootEl = null;
+
     return {
+    init() {
+        rootEl = this.$el;
+    },
     steps,
     tourType,
     i: 0,
@@ -340,11 +362,19 @@ Alpine.data('quiz', (allSteps, preset = {}, tourType = '') => {
                 window.dataLayer = window.dataLayer || [];
                 window.dataLayer.push({ event: 'quiz_complete_steps' });
             }
-            this.$nextTick(() => this.$refs.card?.focus());
+            this.focusStep();
         }
     },
     back() {
-        if (this.i > 0) this.i--;
+        if (this.i > 0) {
+            this.i--;
+            this.focusStep();
+        }
+    },
+    // After a step changes the clicked answer is gone, so keyboard focus would fall back to the top of the
+    // page. Put it on the new question (read out by screen readers); on the contact step, on the form panel.
+    focusStep() {
+        this.$nextTick(() => (rootEl?.querySelector('[data-quiz-question]') || rootEl)?.focus({ preventScroll: true }));
     },
     };
 });

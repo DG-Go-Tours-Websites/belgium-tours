@@ -3,7 +3,9 @@
 @foreach($urls as [$loc, $date])
     <url>
         <loc>{{ $loc }}</loc>
+        @if($date)
         <lastmod>{{ $date->toAtomString() }}</lastmod>
+        @endif
     </url>
 @endforeach
 </urlset>
